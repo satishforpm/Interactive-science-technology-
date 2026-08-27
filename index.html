@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Interactive Science Technology</title>
+<meta name="description" content="Science learning and quiz platform for Class 8, 9 and 10 students.">
+<meta name="theme-color" content="#134F4C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IST Science">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E2A2E;
+  --ink-soft:#3C5457;
+  --paper:#F4F7F2;
+  --paper-dim:#E8EEE6;
+  --card:#FFFFFF;
+  --teal:#1F6F6B;
+  --teal-dark:#134F4C;
+  --amber:#E8A33D;
+  --amber-dark:#C6822A;
+  --blue8:#2E6FEF;
+  --blue8-dim:#E7EDFE;
+  --green9:#1FA971;
+  --green9-dim:#E4F6EE;
+  --orange10:#E2762E;
+  --orange10-dim:#FCEBDE;
+  --correct:#1FA971;
+  --wrong:#E5484D;
+  --line:#D9E1D6;
+  --shadow: 0 6px 20px rgba(14,42,46,0.08);
+  --radius: 16px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(14,42,46,0.06) 1px, transparent 0) 0 0/22px 22px,
+    var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  padding-bottom:72px;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; margin:0; letter-spacing:-0.01em;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+a{color:inherit; text-decoration:none;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+::selection{background:var(--amber); color:var(--ink);}
+
+/* ---------- HEADER ---------- */
+header.topbar{
+  position:sticky; top:0; z-index:40;
+  background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+  color:#fff;
+  padding:14px 18px;
+  box-shadow:var(--shadow);
+}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:1100px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:10px; cursor:pointer;}
+.brand-icon{
+  width:38px;height:38px; border-radius:10px;
+  background:rgba(255,255,255,0.15); display:flex;align-items:center;justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.brand-text h1{font-size:15px; line-height:1.15; font-weight:700; letter-spacing:0.01em;}
+.brand-text span{font-size:10.5px; opacity:0.85; display:block; font-weight:500;}
+nav.desktop-nav{display:none; gap:4px;}
+nav.desktop-nav a{padding:8px 12px; border-radius:10px; font-size:13.5px; font-weight:600; opacity:0.9;}
+nav.desktop-nav a:hover, nav.desktop-nav a.active{background:rgba(255,255,255,0.16); opacity:1;}
+.hamburger{background:rgba(255,255,255,0.15); border:none; color:#fff; width:38px;height:38px;border-radius:10px; font-size:18px;}
+@media(min-width:820px){
+  nav.desktop-nav{display:flex;}
+  .hamburger{display:none;}
+}
+
+/* search bar under header */
+.searchbar-wrap{padding:12px 18px 0; max-width:1100px; margin:0 auto;}
+.searchbar{display:flex; align-items:center; gap:8px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:9px 14px; box-shadow:var(--shadow);}
+.searchbar input{flex:1; border:none; outline:none; font-size:14.5px; background:transparent; color:var(--ink); font-family:'Inter',sans-serif;}
+.searchbar button{background:var(--teal); color:#fff; border:none; border-radius:9px; padding:7px 12px; font-size:13px; font-weight:600;}
+.search-results{max-width:1100px; margin:10px auto 0; padding:0 18px;}
+.search-result-item{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;}
+.search-result-item b{font-size:13.5px;}
+.search-result-item span{font-size:11.5px; color:var(--ink-soft);}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1100px; margin:0 auto; padding:18px;}
+.view{animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- HERO ---------- */
+.hero{text-align:center; padding:26px 10px 8px;}
+.hero .eyebrow{font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin-bottom:10px;}
+.hero h1{font-size:clamp(26px,6vw,40px); font-weight:700; margin-bottom:10px;}
+.hero p.tagline{font-size:15px; color:var(--ink-soft); font-weight:500;}
+
+/* class cards */
+.class-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:24px 0;}
+.class-card{
+  position:relative; border-radius:var(--radius); padding:22px 18px; color:#fff; overflow:hidden;
+  box-shadow:var(--shadow); border:none; text-align:left; min-height:150px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.class-card:active{transform:scale(0.98);}
+.class-card:hover{transform:translateY(-3px); box-shadow:0 12px 28px rgba(14,42,46,0.18);}
+.class-card.c8{background:linear-gradient(145deg,#2E6FEF,#1A4FC7);}
+.class-card.c9{background:linear-gradient(145deg,#1FA971,#12784E);}
+.class-card.c10{background:linear-gradient(145deg,#E2762E,#B7551A);}
+.class-card .cc-icon{font-size:30px; margin-bottom:8px; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.2));}
+.class-card .cc-title{font-family:'Space Grotesk'; font-size:19px; font-weight:700;}
+.class-card .cc-sub{font-size:12px; opacity:0.9; margin-top:4px;}
+.class-card .cc-progress{margin-top:14px; font-size:11px; opacity:0.95;}
+.class-card .cc-bar{height:6px; border-radius:6px; background:rgba(255,255,255,0.28); margin-top:5px; overflow:hidden;}
+.class-card .cc-bar i{display:block; height:100%; background:#fff; border-radius:6px;}
+.class-card .cc-decor{position:absolute; right:-16px; bottom:-16px; font-size:88px; opacity:0.15;}
+
+/* feature cards */
+.feature-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:22px 0 6px;}
+.feature-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 14px; text-align:center; box-shadow:var(--shadow); transition:transform .15s;}
+.feature-card:active{transform:scale(0.97);}
+.feature-card .fc-icon{font-size:24px; margin-bottom:8px;}
+.feature-card .fc-title{font-size:13px; font-weight:700;}
+
+/* section heading */
+.section-heading{display:flex; align-items:center; gap:10px; margin:28px 0 14px;}
+.section-heading h2{font-size:19px;}
+.section-heading .dash{flex:1; height:1px; background:var(--line);}
+.back-btn{display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 13px; font-size:13px; font-weight:600; color:var(--teal-dark); box-shadow:var(--shadow); margin-bottom:14px;}
+
+/* class header banner */
+.class-banner{border-radius:var(--radius); padding:20px; color:#fff; margin-bottom:18px; box-shadow:var(--shadow);}
+.class-banner.c8{background:linear-gradient(145deg,#2E6FEF,#1A4FC7);}
+.class-banner.c9{background:linear-gradient(145deg,#1FA971,#12784E);}
+.class-banner.c10{background:linear-gradient(145deg,#E2762E,#B7551A);}
+.class-banner h2{font-size:22px;}
+.class-banner p{font-size:12.5px; opacity:0.9; margin-top:4px;}
+
+/* specimen unit card */
+.unit-list{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;}
+.specimen-card{
+  position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px 16px 14px 20px; box-shadow:var(--shadow); cursor:pointer;
+  border-left:6px solid var(--tab-color, var(--teal));
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.specimen-card:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(14,42,46,0.13);}
+.specimen-card:active{transform:scale(0.98);}
+.specimen-card::before{
+  content:''; position:absolute; top:14px; left:-9px; width:14px; height:14px; border-radius:50%;
+  background:var(--paper); border:2px solid var(--line);
+}
+.specimen-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.specimen-num{font-size:10.5px; font-weight:700; color:var(--ink-soft); letter-spacing:0.05em; text-transform:uppercase;}
+.specimen-title{font-family:'Space Grotesk'; font-size:15.5px; font-weight:700; margin-top:3px; line-height:1.25;}
+.specimen-badge{font-size:10.5px; font-weight:700; border-radius:20px; padding:3px 9px; white-space:nowrap;}
+.specimen-badge.done{background:var(--green9-dim); color:var(--green9);}
+.specimen-badge.todo{background:var(--paper-dim); color:var(--ink-soft);}
+.specimen-desc{font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.4;}
+
+/* unit page */
+.unit-hero{border-radius:var(--radius); padding:20px; margin-bottom:18px; box-shadow:var(--shadow); color:#fff;}
+.unit-hero .crumb{font-size:11px; opacity:0.85; font-weight:600; margin-bottom:6px;}
+.unit-hero h2{font-size:23px;}
+.card-block{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow);}
+.card-block h3{font-size:14.5px; display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+.card-block p{font-size:13.5px; line-height:1.6; color:var(--ink-soft);}
+.obj-list{margin:0; padding-left:0; list-style:none;}
+.obj-list li{font-size:13.5px; color:var(--ink-soft); padding:7px 0 7px 26px; position:relative; border-bottom:1px dashed var(--line);}
+.obj-list li:last-child{border-bottom:none;}
+.obj-list li::before{content:'✓'; position:absolute; left:0; top:7px; color:var(--teal); font-weight:700;}
+
+.def-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px;}
+.def-card{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px;}
+.def-card b{font-size:12.5px; color:var(--teal-dark); display:block; margin-bottom:4px;}
+.def-card span{font-size:12px; color:var(--ink-soft); line-height:1.45;}
+
+.concept-list{display:flex; flex-direction:column; gap:8px;}
+.concept-item{border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.concept-head{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--paper); font-size:13.5px; font-weight:700;}
+.concept-head span.chev{transition:transform .2s;}
+.concept-item.open .chev{transform:rotate(180deg);}
+.concept-body{display:none; padding:12px 14px; font-size:12.5px; color:var(--ink-soft); line-height:1.6;}
+.concept-item.open .concept-body{display:block;}
+.concept-body .qq{margin-top:8px; padding:8px 10px; background:var(--amber); color:var(--ink); border-radius:8px; font-weight:600; font-size:12px; display:inline-block;}
+
+.example-list{display:flex; flex-direction:column; gap:8px;}
+.example-item{font-size:13px; color:var(--ink-soft); padding:10px 12px; background:var(--paper); border-radius:10px; border-left:3px solid var(--amber);}
+
+/* animation player */
+.anim-stage{
+  border-radius:14px; background:linear-gradient(160deg,var(--ink),#173B3F); color:#fff; padding:26px 20px;
+  min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  position:relative; overflow:hidden;
+}
+.anim-stage .scene-icon{font-size:44px; margin-bottom:10px;}
+.anim-stage .scene-title{font-family:'Space Grotesk'; font-size:16px; font-weight:700;}
+.anim-stage .scene-sub{font-size:12.5px; opacity:0.85; margin-top:6px; max-width:420px; line-height:1.5;}
+.anim-stage .scene-tag{position:absolute; top:12px; left:14px; font-size:10.5px; background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:20px; font-weight:700;}
+.anim-controls{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap;}
+.anim-controls button{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 14px; font-size:16px; box-shadow:var(--shadow);}
+.anim-controls button.primary{background:var(--teal); color:#fff; border:none;}
+.anim-dots{display:flex; gap:5px; justify-content:center; margin-top:10px;}
+.anim-dots i{width:6px;height:6px;border-radius:50%; background:var(--line); display:block;}
+.anim-dots i.active{background:var(--teal); width:16px; border-radius:4px;}
+
+.revision-list{display:flex; flex-wrap:wrap; gap:8px;}
+.revision-chip{background:var(--teal-dark); color:#fff; font-size:12px; font-weight:600; padding:8px 13px; border-radius:20px;}
+
+.play-quiz-btn{
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+  background:linear-gradient(135deg,var(--amber),var(--amber-dark)); color:var(--ink); font-weight:700; font-size:16px;
+  padding:16px; border:none; border-radius:14px; box-shadow:0 8px 18px rgba(232,163,61,0.4); margin-top:6px;
+}
+.play-quiz-btn:active{transform:scale(0.98);}
+
+/* ---------- QUIZ SETUP ---------- */
+.step-track{display:flex; gap:6px; margin-bottom:18px;}
+.step-track div{flex:1; height:5px; border-radius:6px; background:var(--line);}
+.step-track div.active{background:var(--teal);}
+.pick-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;}
+.pick-card{background:var(--card); border:2px solid var(--line); border-radius:14px; padding:18px 14px; text-align:center; box-shadow:var(--shadow); font-weight:700; font-size:14px;}
+.pick-card:active{transform:scale(0.97);}
+.pick-card .pc-icon{font-size:26px; display:block; margin-bottom:8px;}
+.pick-card.selected{border-color:var(--teal); background:var(--teal-dark); color:#fff;}
+.settings-row{margin-bottom:20px;}
+.settings-row label{display:block; font-size:13px; font-weight:700; margin-bottom:9px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; font-size:11.5px;}
+.chip-row{display:flex; gap:8px; flex-wrap:wrap;}
+.chip-opt{background:var(--card); border:2px solid var(--line); border-radius:10px; padding:9px 16px; font-size:13.5px; font-weight:700;}
+.chip-opt.selected{border-color:var(--teal); background:var(--teal); color:#fff;}
+.start-quiz-btn{
+  width:100%; background:linear-gradient(135deg,var(--teal),var(--teal-dark)); color:#fff; font-weight:700; font-size:16px;
+  padding:16px; border:none; border-radius:14px; box-shadow:0 8px 18px rgba(31,111,107,0.35); margin-top:6px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.start-quiz-btn:disabled{opacity:0.5;}
+
+/* ---------- QUIZ PLAY ---------- */
+.quiz-hud{display:flex; justify-content:space-between; align-items:center; background:var(--ink); color:#fff; border-radius:14px; padding:12px 16px; margin-bottom:14px; box-shadow:var(--shadow);}
+.quiz-hud div{text-align:center; font-size:12px;}
+.quiz-hud .hud-val{font-family:'IBM Plex Mono'; font-size:16px; font-weight:600; margin-top:2px;}
+.progress-outer{height:8px; background:var(--paper-dim); border-radius:8px; overflow:hidden; margin-bottom:18px; border:1px solid var(--line);}
+.progress-inner{height:100%; background:linear-gradient(90deg,var(--teal),var(--amber)); border-radius:8px; transition:width .3s;}
+.qtext-wrap{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:var(--shadow);}
+.qtext-wrap .qmeta{font-size:11px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;}
+.qtext-wrap h3{font-size:17px; line-height:1.4; font-weight:700;}
+.opt-list{display:flex; flex-direction:column; gap:10px;}
+.opt-btn{
+  display:flex; align-items:center; gap:12px; text-align:left; background:var(--card); border:2px solid var(--line);
+  border-radius:13px; padding:14px 16px; font-size:14px; font-weight:600; color:var(--ink); box-shadow:var(--shadow);
+  transition:all .15s;
+}
+.opt-btn .opt-letter{width:26px; height:26px; border-radius:8px; background:var(--paper-dim); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; flex-shrink:0;}
+.opt-btn:active{transform:scale(0.98);}
+.opt-btn.correct{background:var(--green9-dim); border-color:var(--correct); color:var(--teal-dark);}
+.opt-btn.correct .opt-letter{background:var(--correct); color:#fff;}
+.opt-btn.wrong{background:#FDEBEC; border-color:var(--wrong); color:#8A2A2D;}
+.opt-btn.wrong .opt-letter{background:var(--wrong); color:#fff;}
+.opt-btn.disabled{pointer-events:none;}
+.feedback-banner{margin-top:14px; padding:13px 16px; border-radius:12px; font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px;}
+.feedback-banner.ok{background:var(--green9-dim); color:var(--teal-dark);}
+.feedback-banner.no{background:#FDEBEC; color:#8A2A2D;}
+.feedback-explain{font-size:12.5px; font-weight:500; margin-top:6px; color:var(--ink-soft);}
+.next-btn{width:100%; margin-top:14px; background:var(--teal); color:#fff; border:none; border-radius:12px; padding:14px; font-weight:700; font-size:14.5px;}
+
+/* ---------- RESULT ---------- */
+.result-hero{text-align:center; padding:30px 16px; background:linear-gradient(145deg,var(--teal-dark),var(--teal)); color:#fff; border-radius:18px; margin-bottom:18px; box-shadow:var(--shadow);}
+.result-hero .r-emoji{font-size:44px;}
+.result-hero h2{font-size:22px; margin-top:8px;}
+.result-hero p{font-size:13px; opacity:0.9; margin-top:6px;}
+.result-stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:18px;}
+.rstat{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px; text-align:center; box-shadow:var(--shadow);}
+.rstat .rv{font-family:'IBM Plex Mono'; font-size:22px; font-weight:600; color:var(--teal-dark);}
+.rstat .rl{font-size:11px; color:var(--ink-soft); margin-top:3px; text-transform:uppercase; letter-spacing:0.04em;}
+.result-btn-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.result-btn{background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:13px; text-align:center; font-weight:700; font-size:13px; box-shadow:var(--shadow);}
+.result-btn.primary{background:var(--teal); color:#fff; border:none;}
+
+/* ---------- PROGRESS ---------- */
+.progress-summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:20px;}
+.psum-card{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px; text-align:center; box-shadow:var(--shadow);}
+.psum-card .pv{font-family:'IBM Plex Mono'; font-size:20px; font-weight:600; color:var(--teal-dark);}
+.psum-card .pl{font-size:10.5px; color:var(--ink-soft); margin-top:3px; text-transform:uppercase; letter-spacing:0.04em;}
+.class-progress-block{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow);}
+.class-progress-block .cpb-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.class-progress-block h3{font-size:15px;}
+.class-progress-block .cpb-pct{font-family:'IBM Plex Mono'; font-weight:600; color:var(--teal-dark);}
+.mini-bar{height:8px; background:var(--paper-dim); border-radius:8px; overflow:hidden; border:1px solid var(--line); margin-bottom:12px;}
+.mini-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--teal),var(--green9));}
+.unit-chip-row{display:flex; flex-wrap:wrap; gap:7px;}
+.unit-chip{font-size:11px; font-weight:600; padding:6px 10px; border-radius:8px; background:var(--paper-dim); color:var(--ink-soft);}
+.unit-chip.done{background:var(--green9-dim); color:var(--teal-dark);}
+
+/* about */
+.about-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; box-shadow:var(--shadow); font-size:13.5px; line-height:1.7; color:var(--ink-soft);}
+
+/* ---------- BOTTOM NAV (mobile) ---------- */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line);
+  display:flex; justify-content:space-around; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); z-index:40;
+  box-shadow:0 -4px 14px rgba(14,42,46,0.08);
+}
+@media(min-width:820px){.bottom-nav{display:none;} body{padding-bottom:0;}}
+.bn-item{display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:var(--ink-soft); padding:4px 8px; border-radius:10px;}
+.bn-item.active{color:var(--teal-dark);}
+.bn-item .bi{font-size:18px;}
+
+/* hamburger drawer */
+.drawer-overlay{position:fixed; inset:0; background:rgba(14,42,46,0.45); z-index:50; display:none;}
+.drawer-overlay.open{display:block;}
+.drawer{position:fixed; top:0; right:0; bottom:0; width:78%; max-width:280px; background:var(--card); z-index:51; padding:20px; transform:translateX(100%); transition:transform .25s ease;}
+.drawer-overlay.open .drawer{transform:translateX(0);}
+.drawer a{display:flex; align-items:center; gap:10px; padding:13px 10px; font-weight:700; font-size:14px; border-radius:10px;}
+.drawer a:hover{background:var(--paper);}
+.drawer .dclose{text-align:right; font-size:20px; margin-bottom:10px; display:block;}
+
+.empty-note{font-size:13px; color:var(--ink-soft); text-align:center; padding:30px 10px;}
+
+/* ---------- INSTALL APP ---------- */
+.install-btn-header{
+  display:none; align-items:center; gap:6px; background:rgba(255,255,255,0.16); color:#fff; border:none;
+  border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:700; flex-shrink:0;
+}
+.install-btn-header.show{display:flex;}
+.install-card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow);
+  margin-top:16px;
+}
+.install-card h3{font-size:14.5px; display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.install-card p{font-size:12.5px; line-height:1.6; color:var(--ink-soft); margin-bottom:12px;}
+.install-card .install-status{
+  display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--teal-dark);
+  background:var(--green9-dim); padding:9px 12px; border-radius:10px; margin-bottom:12px;
+}
+.install-main-btn{
+  width:100%; background:linear-gradient(135deg,var(--teal),var(--teal-dark)); color:#fff; font-weight:700; font-size:14.5px;
+  padding:13px; border:none; border-radius:12px; box-shadow:0 8px 18px rgba(31,111,107,0.3);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.install-main-btn:disabled{opacity:0.55;}
+.install-steps{margin:0; padding-left:18px; font-size:12px; color:var(--ink-soft); line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="app.go('home')">
+      <div class="brand-icon">🧬</div>
+      <div class="brand-text">
+        <h1>INTERACTIVE SCIENCE TECHNOLOGY</h1>
+        <span>Learn Science • Explore • Understand • Play</span>
+      </div>
+    </div>
+    <nav class="desktop-nav" id="desktopNav"></nav>
+    <button class="install-btn-header" id="installBtnHeader" onclick="app.installApp()">📲 Install</button>
+    <button class="hamburger" onclick="app.toggleDrawer(true)">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="app.drawerBgClick(event)">
+  <div class="drawer">
+    <span class="dclose" onclick="app.toggleDrawer(false)">✕</span>
+    <div id="drawerNav"></div>
+  </div>
+</div>
+
+<div class="searchbar-wrap">
+  <div class="searchbar">
+    <span>🔍</span>
+    <input id="searchInput" type="text" placeholder="Search Science Topic (e.g. Photosynthesis, Force, Metals...)" onkeydown="if(event.key==='Enter')app.runSearch()">
+    <button onclick="app.runSearch()">Search</button>
+  </div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<main id="mainContent"></main>
+
+<div class="bottom-nav" id="bottomNav"></div>
+
+<script id="dataScript" type="application/json">{"8": [{"id": "c8u1", "title": "Scientific Learning", "intro": "Science begins with curiosity. This unit introduces how scientists observe the world, ask questions, stay safe in a laboratory, and use surveys to gather information.", "objectives": ["Explain the meaning of scientific method", "Follow basic laboratory safety rules", "Design a simple survey to collect data"], "summary": "Scientific learning is built on careful observation, asking testable questions, and following safe practices in a lab. Surveys and research methods help scientists collect reliable data before drawing conclusions.", "definitions": [{"term": "Observation", "def": "Using the senses or instruments to gather information about something."}, {"term": "Hypothesis", "def": "A testable guess made to explain an observation."}, {"term": "Survey", "def": "A method of collecting information from a group of people through questions."}], "concepts": [{"name": "Laboratory Safety", "def": "Rules followed to prevent accidents while doing experiments, such as wearing goggles and tying back hair.", "example": "Wearing gloves while handling acids."}, {"name": "Scientific Method", "def": "A step-by-step process: observe, question, hypothesize, experiment, conclude.", "example": "Testing whether plants grow faster with more sunlight."}], "examples": ["A student wearing safety goggles while heating a test tube.", "Conducting a class survey on favourite fruits to practice data collection."], "questions": [{"q": "What is the first step of the scientific method?", "options": "Experiment,Observation,Conclusion,Hypothesis", "correct": 1, "explain": "Science always begins with careful observation of the world.", "diff": "Medium"}, {"q": "Why do we wear safety goggles in a lab?", "options": "To look professional,To protect the eyes from chemicals,To see better,To follow fashion", "correct": 1, "explain": "Goggles protect the eyes from splashes and harmful fumes.", "diff": "Medium"}, {"q": "A testable guess that explains an observation is called a:", "options": "Theory,Law,Hypothesis,Survey", "correct": 2, "explain": "A hypothesis is a proposed explanation that can be tested by experiment.", "diff": "Medium"}, {"q": "Which of these is an example of a survey?", "options": "Measuring temperature with a thermometer,Asking 50 students about their favourite subject,Weighing a rock,Observing plant growth", "correct": 1, "explain": "A survey collects information directly from people through questions.", "diff": "Medium"}]}, {"id": "c8u2", "title": "Information and Communication Technology (ICT)", "intro": "ICT covers the tools and systems we use to communicate and share information, from computers and the internet to mobile networks.", "objectives": ["Identify modern communication devices", "Describe how computer networks connect devices", "Explain uses of digital applications in daily life"], "summary": "ICT includes hardware like computers and smartphones and the networks that link them together, such as the internet. Digital applications built on this technology are used in education, business, and communication.", "definitions": [{"term": "Network", "def": "A group of connected computers or devices that share information."}, {"term": "Internet", "def": "A global network connecting millions of computer networks worldwide."}, {"term": "Software", "def": "A set of instructions that tells a computer what to do."}], "concepts": [{"name": "Computer Network", "def": "Devices linked together to share data and resources.", "example": "A school's computer lab connected by LAN cables."}, {"name": "Digital Application", "def": "A software program used on a computer or phone to perform a task.", "example": "Using a messaging app to send texts."}], "examples": ["Sending an email using the internet.", "Using video calls to talk to family in another country."], "questions": [{"q": "What does ICT stand for?", "options": "International Computer Technology,Information and Communication Technology,Internet Communication Tool,Information Computer Test", "correct": 1, "explain": "ICT stands for Information and Communication Technology.", "diff": "Medium"}, {"q": "A group of connected computers is called a:", "options": "Software,Network,Hardware,Browser", "correct": 1, "explain": "A network links devices so they can share information.", "diff": "Medium"}, {"q": "Which of these is an example of a digital application?", "options": "A wooden table,A messaging app,A glass beaker,A cotton shirt", "correct": 1, "explain": "A messaging app is software used for communication.", "diff": "Medium"}, {"q": "The global network connecting computers worldwide is called the:", "options": "LAN,Internet,Modem,Server", "correct": 1, "explain": "The internet connects networks from around the world.", "diff": "Medium"}]}, {"id": "c8u3", "title": "Living Beings and Their Structure", "intro": "All living things are made of cells. This unit explores the structure of plant and animal cells, how cells divide, and how organisms are classified.", "objectives": ["Compare plant and animal cell structure", "Explain the process of cell division", "Classify organisms into basic groups"], "summary": "Cells are the basic units of life, with plant cells containing a cell wall and chloroplasts that animal cells lack. Cell division allows organisms to grow and repair, while classification organizes living things by shared features.", "definitions": [{"term": "Cell", "def": "The smallest structural and functional unit of a living organism."}, {"term": "Cell Wall", "def": "A rigid outer layer found in plant cells that provides support."}, {"term": "Classification", "def": "Grouping organisms based on shared characteristics."}], "concepts": [{"name": "Plant vs Animal Cell", "def": "Plant cells have a cell wall, large vacuole, and chloroplasts; animal cells do not.", "example": "A leaf cell has chloroplasts for photosynthesis; a skin cell does not."}, {"name": "Cell Division", "def": "The process by which one cell splits into two, allowing growth and repair.", "example": "Skin cells dividing to heal a cut."}], "examples": ["Onion peel cells viewed under a microscope show a clear cell wall.", "Human cheek cells lack a cell wall, unlike plant cells."], "questions": [{"q": "Which structure is found in plant cells but not animal cells?", "options": "Nucleus,Cell wall,Cytoplasm,Cell membrane", "correct": 1, "explain": "Plant cells have a rigid cell wall for support; animal cells do not.", "diff": "Medium"}, {"q": "What is the basic unit of life?", "options": "Tissue,Organ,Cell,Organ system", "correct": 2, "explain": "The cell is the smallest structural and functional unit of life.", "diff": "Medium"}, {"q": "Cell division allows an organism to:", "options": "Breathe,Grow and repair tissue,Digest food,See light", "correct": 1, "explain": "Cell division produces new cells needed for growth and repair.", "diff": "Medium"}, {"q": "Grouping organisms by shared features is called:", "options": "Photosynthesis,Respiration,Classification,Digestion", "correct": 2, "explain": "Classification organizes living things based on common characteristics.", "diff": "Medium"}]}, {"id": "c8u4", "title": "Biodiversity and Environment", "intro": "This unit looks at the variety of life on Earth, how ecosystems stay balanced, and the human activities that threaten natural resources.", "objectives": ["Define biodiversity and its importance", "Explain how ecosystems maintain balance", "Identify causes of environmental degradation"], "summary": "Biodiversity refers to the variety of living organisms in an ecosystem, and it keeps natural systems balanced and resilient. Human activities such as deforestation and pollution degrade the environment, making protection methods essential.", "definitions": [{"term": "Biodiversity", "def": "The variety of plant and animal life in a particular habitat."}, {"term": "Ecosystem", "def": "A community of living organisms interacting with their physical environment."}, {"term": "Environmental Degradation", "def": "The decline of environmental quality due to pollution or resource depletion."}], "concepts": [{"name": "Ecosystem Balance", "def": "The stable state where populations of species remain in proportion to their resources.", "example": "Predators keeping prey populations in check in a forest."}, {"name": "Conservation", "def": "Protecting natural resources to prevent their depletion.", "example": "Setting up national parks to protect wildlife."}], "examples": ["A forest with many species of birds, insects, and trees shows high biodiversity.", "Deforestation for farmland reduces habitat for wild animals."], "questions": [{"q": "Biodiversity refers to:", "options": "The weather of a region,The variety of living organisms in a habitat,The size of an ecosystem,The amount of water in a region", "correct": 1, "explain": "Biodiversity means the variety of life found in a given area.", "diff": "Medium"}, {"q": "Which of the following causes environmental degradation?", "options": "Planting trees,Deforestation,Recycling,Conservation", "correct": 1, "explain": "Deforestation removes habitats and disrupts ecosystem balance.", "diff": "Medium"}, {"q": "An ecosystem includes:", "options": "Only plants,Only animals,Living organisms and their physical environment,Only rocks and soil", "correct": 2, "explain": "An ecosystem is the interaction of living organisms with their environment.", "diff": "Medium"}, {"q": "Setting up a national park is an example of:", "options": "Pollution,Deforestation,Conservation,Degradation", "correct": 2, "explain": "National parks are created to conserve wildlife and habitats.", "diff": "Medium"}]}, {"id": "c8u5", "title": "Life Process", "intro": "Living organisms carry out essential processes to survive, including transpiration, photosynthesis, respiration, and transport of materials within the body.", "objectives": ["Explain photosynthesis and its importance", "Describe the process of transpiration", "Understand internal transport in living organisms"], "summary": "Photosynthesis allows plants to make food using sunlight, while transpiration is the loss of water vapour from leaves. Respiration releases energy from food, and transport systems move nutrients and gases within an organism.", "definitions": [{"term": "Photosynthesis", "def": "The process by which plants make food using sunlight, water, and carbon dioxide."}, {"term": "Transpiration", "def": "The loss of water vapour from plant leaves through stomata."}, {"term": "Respiration", "def": "The process of releasing energy from food inside cells."}], "concepts": [{"name": "Photosynthesis Equation", "def": "Carbon dioxide and water combine using sunlight to form glucose and oxygen.", "example": "Green leaves producing oxygen during the day."}, {"name": "Transport Systems", "def": "Pathways such as xylem in plants and blood vessels in animals that move substances.", "example": "Xylem carrying water from roots to leaves."}], "examples": ["A potted plant releasing water vapour visible as droplets on a covering bag (transpiration).", "Human lungs taking in oxygen and releasing carbon dioxide during respiration."], "questions": [{"q": "Photosynthesis occurs mainly in which part of the plant?", "options": "Roots,Leaves,Stem,Flowers", "correct": 1, "explain": "Leaves contain chlorophyll, which captures sunlight for photosynthesis.", "diff": "Medium"}, {"q": "Transpiration is the loss of:", "options": "Oxygen from leaves,Water vapour from leaves,Carbon dioxide from roots,Sugar from stems", "correct": 1, "explain": "Transpiration is the evaporation of water vapour through leaf stomata.", "diff": "Medium"}, {"q": "Which gas is released during photosynthesis?", "options": "Carbon dioxide,Nitrogen,Oxygen,Hydrogen", "correct": 2, "explain": "Photosynthesis produces oxygen as a byproduct.", "diff": "Medium"}, {"q": "Respiration in cells releases:", "options": "Water only,Energy from food,Chlorophyll,Soil nutrients", "correct": 1, "explain": "Respiration breaks down food to release usable energy.", "diff": "Medium"}]}, {"id": "c8u6", "title": "Force and Motion", "intro": "This unit covers how we measure physical quantities and describe motion using speed, velocity, acceleration, and Newton's laws.", "objectives": ["Differentiate between speed and velocity", "Calculate acceleration of a moving object", "State Newton's three laws of motion"], "summary": "Speed measures how fast an object moves, while velocity includes direction. Acceleration describes changing speed over time, and Newton's laws explain how forces affect the motion of objects.", "definitions": [{"term": "Speed", "def": "The distance travelled by an object per unit time."}, {"term": "Velocity", "def": "Speed of an object in a specified direction."}, {"term": "Acceleration", "def": "The rate of change of velocity with time."}], "concepts": [{"name": "Newton's First Law", "def": "An object stays at rest or in uniform motion unless acted on by a force.", "example": "A ball rolling on a frictionless floor keeps moving until stopped."}, {"name": "Newton's Second Law", "def": "Force equals mass times acceleration (F = ma).", "example": "Pushing a heavier cart requires more force to accelerate it."}], "examples": ["A car speeding up from rest shows acceleration.", "A cyclist moving north at 10 km/h has both speed and direction, i.e., velocity."], "questions": [{"q": "Velocity differs from speed because velocity includes:", "options": "Time,Direction,Mass,Force", "correct": 1, "explain": "Velocity is speed with a specified direction.", "diff": "Medium"}, {"q": "Newton's First Law is also known as the law of:", "options": "Gravity,Inertia,Motion,Energy", "correct": 1, "explain": "An object resists changes to its state of motion; this is inertia.", "diff": "Medium"}, {"q": "The formula for Newton's Second Law is:", "options": "F = m/a,F = ma,F = m+a,F = a/m", "correct": 1, "explain": "Force equals mass multiplied by acceleration.", "diff": "Medium"}, {"q": "Acceleration is the rate of change of:", "options": "Distance,Mass,Velocity,Time", "correct": 2, "explain": "Acceleration measures how quickly velocity changes.", "diff": "Medium"}]}, {"id": "c8u7", "title": "Energy in Daily Life", "intro": "Energy makes work possible. This unit explains work, energy, power, and mechanical advantage in everyday situations.", "objectives": ["Define work, energy and power", "Calculate mechanical advantage of a simple machine", "Identify applications of energy in daily life"], "summary": "Work is done when a force moves an object, and energy is the capacity to do work. Power measures how quickly work is done, and mechanical advantage shows how machines make tasks easier.", "definitions": [{"term": "Work", "def": "Done when a force causes an object to move in the direction of the force."}, {"term": "Power", "def": "The rate at which work is done."}, {"term": "Mechanical Advantage", "def": "The ratio of output force to input force in a machine."}], "concepts": [{"name": "Energy Conservation", "def": "Energy cannot be created or destroyed, only transformed from one form to another.", "example": "Chemical energy in food converts to kinetic energy when running."}, {"name": "Simple Machines", "def": "Devices like levers and pulleys that make work easier by changing force or direction.", "example": "Using a lever to lift a heavy rock."}], "examples": ["Lifting a bag of rice does work against gravity.", "A pulley system used to lift water from a well."], "questions": [{"q": "Work is done when a force causes:", "options": "Heat,Movement in the direction of force,Sound,No change", "correct": 1, "explain": "Work requires displacement in the direction of the applied force.", "diff": "Medium"}, {"q": "Power is defined as the rate of:", "options": "Force,Doing work,Mass,Distance", "correct": 1, "explain": "Power measures how quickly work is performed.", "diff": "Medium"}, {"q": "Mechanical advantage is the ratio of:", "options": "Input force to output force,Output force to input force,Mass to weight,Speed to time", "correct": 1, "explain": "Mechanical advantage compares the force produced to the force applied.", "diff": "Medium"}, {"q": "Energy cannot be created or destroyed; this is the law of:", "options": "Motion,Conservation of energy,Gravity,Friction", "correct": 1, "explain": "The law of conservation of energy states energy only changes form.", "diff": "Medium"}]}, {"id": "c8u8", "title": "Electricity and Magnetism", "intro": "This unit introduces electrical circuits, current flow, and how electricity and magnetism are related through electromagnetism.", "objectives": ["Draw and interpret a simple electric circuit", "Explain the concept of electric current", "Describe magnetic effects of electric current"], "summary": "An electric circuit is a closed path through which current flows, and current is the rate of flow of electric charge. Electromagnetism shows that current-carrying wires produce magnetic fields.", "definitions": [{"term": "Electric Current", "def": "The flow of electric charge through a conductor."}, {"term": "Circuit", "def": "A closed path through which electric current flows."}, {"term": "Electromagnet", "def": "A magnet created by passing electric current through a coil of wire."}], "concepts": [{"name": "Series Circuit", "def": "A circuit where components are connected end-to-end in a single path.", "example": "Christmas lights wired so all go off if one bulb fails."}, {"name": "Electromagnetism", "def": "The interaction between electric current and magnetic fields.", "example": "An electric bell using an electromagnet to ring."}], "examples": ["A torch circuit with a battery, switch, and bulb.", "An electromagnetic crane lifting scrap metal in a junkyard."], "questions": [{"q": "Electric current is the flow of:", "options": "Heat,Electric charge,Light,Sound", "correct": 1, "explain": "Electric current is the movement of electric charge through a conductor.", "diff": "Medium"}, {"q": "A closed path for current to flow is called a:", "options": "Resistor,Circuit,Magnet,Insulator", "correct": 1, "explain": "A circuit provides the closed loop for current to flow through.", "diff": "Medium"}, {"q": "An electromagnet is created by:", "options": "Rubbing two magnets together,Passing current through a coil of wire,Heating a metal rod,Freezing a wire", "correct": 1, "explain": "Current flowing through a coiled wire generates a magnetic field.", "diff": "Medium"}, {"q": "In a series circuit, if one bulb fails, the others:", "options": "Stay lit,Also go off,Get brighter,Change colour", "correct": 1, "explain": "A series circuit has a single path, so a break stops current everywhere.", "diff": "Medium"}]}, {"id": "c8u9", "title": "Matter", "intro": "This unit explores atomic structure, valency, electronic configuration, and how atoms combine in chemical equations.", "objectives": ["Describe the structure of an atom", "Determine valency of common elements", "Balance simple chemical equations"], "summary": "Atoms consist of protons, neutrons, and electrons, and their arrangement determines an element's valency. Chemical equations represent how atoms rearrange during reactions while keeping mass balanced.", "definitions": [{"term": "Atom", "def": "The smallest particle of an element that retains its properties."}, {"term": "Valency", "def": "The combining capacity of an element's atoms."}, {"term": "Electronic Configuration", "def": "The arrangement of electrons in shells around a nucleus."}], "concepts": [{"name": "Atomic Structure", "def": "An atom has a nucleus of protons and neutrons, surrounded by electrons in shells.", "example": "A hydrogen atom has one proton and one electron."}, {"name": "Balancing Equations", "def": "Adjusting coefficients so atoms are equal on both sides of a chemical equation.", "example": "2H2 + O2 -> 2H2O balances hydrogen and oxygen atoms."}], "examples": ["Water forms when hydrogen and oxygen atoms combine.", "Table salt (NaCl) forms from sodium and chlorine atoms."], "questions": [{"q": "An atom's nucleus contains:", "options": "Electrons only,Protons and neutrons,Protons only,Neutrons and electrons", "correct": 1, "explain": "The nucleus holds protons and neutrons, while electrons orbit around it.", "diff": "Medium"}, {"q": "Valency describes an element's:", "options": "Colour,Combining capacity,Density,Melting point", "correct": 1, "explain": "Valency is the number of bonds an atom can form.", "diff": "Medium"}, {"q": "Electrons are arranged around the nucleus in:", "options": "Rings of fire,Shells,Cubes,Layers of dust", "correct": 1, "explain": "Electrons occupy energy shells around the nucleus.", "diff": "Medium"}, {"q": "In a balanced chemical equation, the number of atoms on both sides must be:", "options": "Different,Equal,Random,Zero", "correct": 1, "explain": "A balanced equation has equal atoms of each element on both sides.", "diff": "Medium"}]}, {"id": "c8u10", "title": "Materials Used in Daily Life", "intro": "This unit covers common household chemicals including acids, bases, salts, and plastics used in everyday life.", "objectives": ["Identify properties of acids and bases", "Explain how salts are formed", "Describe uses and hazards of plastics"], "summary": "Acids taste sour and turn blue litmus red, while bases feel soapy and turn red litmus blue; when they react, they form salts and water. Plastics are widely used materials but pose environmental challenges due to slow decomposition.", "definitions": [{"term": "Acid", "def": "A substance that releases hydrogen ions in water and turns blue litmus red."}, {"term": "Base", "def": "A substance that turns red litmus blue and neutralizes acids."}, {"term": "Salt", "def": "A compound formed from the reaction between an acid and a base."}], "concepts": [{"name": "Neutralization", "def": "The reaction between an acid and a base to form salt and water.", "example": "Vinegar (acid) reacting with baking soda (base)."}, {"name": "Plastics", "def": "Synthetic materials that can be molded, widely used but slow to decompose.", "example": "Plastic bottles taking hundreds of years to break down."}], "examples": ["Lemon juice is acidic and turns blue litmus paper red.", "Soap is basic and feels slippery on the skin."], "questions": [{"q": "An acid turns blue litmus paper:", "options": "Green,Red,Yellow,No change", "correct": 1, "explain": "Acids are known to turn blue litmus paper red.", "diff": "Medium"}, {"q": "The reaction between an acid and a base is called:", "options": "Combustion,Neutralization,Evaporation,Oxidation", "correct": 1, "explain": "Acids and bases react to neutralize each other, forming salt and water.", "diff": "Medium"}, {"q": "Which of these is a major environmental concern with plastics?", "options": "They dissolve in water,They decompose too quickly,They take a long time to decompose,They are edible", "correct": 2, "explain": "Plastics persist in the environment for a very long time.", "diff": "Medium"}, {"q": "A substance that feels soapy and turns red litmus blue is a:", "options": "Acid,Base,Salt,Metal", "correct": 1, "explain": "Bases feel soapy/slippery and turn red litmus paper blue.", "diff": "Medium"}]}, {"id": "c8u11", "title": "Earth and Space", "intro": "This unit explores the materials that make up the Earth, such as rocks and minerals, along with the structure of the solar system and universe.", "objectives": ["Classify types of rocks", "Describe the structure of the solar system", "Explain basic features of the universe"], "summary": "Rocks are classified as igneous, sedimentary, or metamorphic based on how they form, and minerals are the natural substances that make up rocks. The solar system consists of the Sun and objects orbiting it, which is a tiny part of the vast universe.", "definitions": [{"term": "Mineral", "def": "A naturally occurring solid substance with a definite chemical composition."}, {"term": "Rock", "def": "A solid mixture of one or more minerals."}, {"term": "Solar System", "def": "The Sun and all objects that orbit it, including planets and moons."}], "concepts": [{"name": "Rock Types", "def": "Igneous rocks form from cooled magma, sedimentary from compressed sediments, and metamorphic from heat and pressure.", "example": "Granite is an igneous rock; limestone is sedimentary."}, {"name": "Solar System Structure", "def": "Eight planets orbit the Sun along with moons, asteroids, and comets.", "example": "Earth is the third planet from the Sun."}], "examples": ["Granite used in buildings is an igneous rock.", "Earth orbits the Sun once every 365.25 days."], "questions": [{"q": "Which type of rock forms from cooled magma?", "options": "Sedimentary,Igneous,Metamorphic,Mineral", "correct": 1, "explain": "Igneous rocks form when molten magma or lava cools and solidifies.", "diff": "Medium"}, {"q": "The Sun and objects orbiting it make up the:", "options": "Galaxy,Solar System,Universe,Asteroid belt", "correct": 1, "explain": "The solar system is the Sun together with the planets and other bodies orbiting it.", "diff": "Medium"}, {"q": "Earth is the ______ planet from the Sun.", "options": "Second,Third,Fourth,Fifth", "correct": 1, "explain": "Earth is the third planet in order from the Sun.", "diff": "Medium"}, {"q": "A naturally occurring solid with a fixed chemical composition is a:", "options": "Rock,Mineral,Gas,Liquid", "correct": 1, "explain": "A mineral has a definite chemical composition, unlike rocks which are mixtures.", "diff": "Medium"}]}], "9": [{"id": "c9u1", "title": "Scientific Study", "intro": "This unit strengthens scientific thinking by explaining how researchers form hypotheses, identify variables, and reach conclusions through experiments.", "objectives": ["Distinguish between independent and dependent variables", "Describe steps of a scientific investigation", "Explain the role of a control group"], "summary": "Scientific study is a structured process of observing, questioning, hypothesizing, experimenting, and concluding. Identifying independent, dependent and controlled variables is essential to designing a fair experiment.", "definitions": [{"term": "Independent Variable", "def": "The variable that is deliberately changed by the researcher."}, {"term": "Dependent Variable", "def": "The variable that is measured and that changes in response to the independent variable."}, {"term": "Control Group", "def": "A group kept unchanged for comparison in an experiment."}], "concepts": [{"name": "Fair Testing", "def": "Keeping all variables constant except the one being tested.", "example": "Testing plant growth by changing only the amount of water given."}, {"name": "Conclusion", "def": "A judgement based on the results of an experiment.", "example": "Concluding that plants with more water grew taller."}], "examples": ["Testing how sunlight affects plant height while keeping water and soil constant.", "Comparing test scores of students who studied with music versus silence."], "questions": [{"q": "Which variable is deliberately changed by the researcher?", "options": "Dependent variable,Independent variable,Constant,Result", "correct": 1, "explain": "The independent variable is the one the experimenter changes on purpose.", "diff": "Medium"}, {"q": "The variable that is measured in an experiment is the:", "options": "Independent variable,Dependent variable,Control,Hypothesis", "correct": 1, "explain": "The dependent variable responds to changes in the independent variable.", "diff": "Medium"}, {"q": "A control group is used to:", "options": "Add more data,Provide a baseline for comparison,Change the results,Skip the experiment", "correct": 1, "explain": "The control group shows what happens without the tested change, for comparison.", "diff": "Medium"}, {"q": "Keeping all other variables the same except one is called:", "options": "Random testing,Fair testing,Biased testing,Free testing", "correct": 1, "explain": "Fair testing ensures only the independent variable affects the outcome.", "diff": "Medium"}]}, {"id": "c9u2", "title": "Classification of Living Beings", "intro": "Living organisms are grouped into kingdoms based on shared characteristics, helping scientists study and organize the diversity of life.", "objectives": ["List the five kingdoms of classification", "Identify features used to classify organisms", "Compare characteristics across kingdoms"], "summary": "Classification organizes organisms into kingdoms such as Monera, Protista, Fungi, Plantae, and Animalia based on cell structure, nutrition, and other features. This system helps scientists study relationships between different life forms.", "definitions": [{"term": "Kingdom", "def": "The second-highest rank in biological classification."}, {"term": "Taxonomy", "def": "The science of classifying organisms."}, {"term": "Species", "def": "A group of organisms that can interbreed and produce fertile offspring."}], "concepts": [{"name": "Five Kingdom System", "def": "Organisms are classified into Monera, Protista, Fungi, Plantae, and Animalia.", "example": "Bacteria belong to Monera; mushrooms belong to Fungi."}, {"name": "Binomial Nomenclature", "def": "A naming system giving each species a two-part scientific name.", "example": "Humans are named Homo sapiens."}], "examples": ["Bacteria are classified under kingdom Monera.", "Mushrooms belong to kingdom Fungi, not Plantae."], "questions": [{"q": "How many kingdoms are there in the five-kingdom classification system?", "options": "3,4,5,6", "correct": 2, "explain": "The five kingdoms are Monera, Protista, Fungi, Plantae, and Animalia.", "diff": "Medium"}, {"q": "Bacteria belong to which kingdom?", "options": "Fungi,Monera,Plantae,Animalia", "correct": 1, "explain": "Bacteria are single-celled organisms classified under kingdom Monera.", "diff": "Medium"}, {"q": "A group of organisms that can interbreed and produce fertile offspring is a:", "options": "Kingdom,Phylum,Species,Class", "correct": 2, "explain": "Species is defined by the ability to interbreed and produce fertile young.", "diff": "Medium"}, {"q": "Mushrooms are classified under kingdom:", "options": "Plantae,Fungi,Animalia,Protista", "correct": 1, "explain": "Mushrooms lack chlorophyll and are classified separately as Fungi.", "diff": "Medium"}]}, {"id": "c9u3", "title": "Mushroom", "intro": "Mushrooms are fungi that reproduce through spores and play an important role in decomposing organic matter.", "objectives": ["Describe the structure of a mushroom", "Explain how mushrooms reproduce", "Identify edible and poisonous mushrooms"], "summary": "Mushrooms are fungi with a cap, gills, and stalk, and they reproduce by releasing spores rather than seeds. Some mushrooms are edible and nutritious, while others are highly poisonous, so correct identification is important.", "definitions": [{"term": "Spore", "def": "A reproductive cell of fungi that can grow into a new organism."}, {"term": "Gills", "def": "Thin structures under a mushroom cap that release spores."}, {"term": "Mycelium", "def": "The thread-like network of fungal cells that absorbs nutrients."}], "concepts": [{"name": "Mushroom Reproduction", "def": "Mushrooms release spores from their gills, which grow into new mycelium.", "example": "Spores spreading in the wind to grow new mushrooms."}, {"name": "Edible vs Poisonous", "def": "Some mushroom species are safe to eat while others contain toxins.", "example": "Button mushrooms are edible; some wild mushrooms are deadly if eaten."}], "examples": ["Button mushrooms are commonly used in cooking.", "Wild mushroom poisoning can be fatal if the species is misidentified."], "questions": [{"q": "Mushrooms reproduce through:", "options": "Seeds,Spores,Pollen,Roots", "correct": 1, "explain": "Fungi like mushrooms reproduce by releasing spores.", "diff": "Medium"}, {"q": "The thin structures under a mushroom cap are called:", "options": "Roots,Gills,Petals,Leaves", "correct": 1, "explain": "Gills release spores and are located beneath the mushroom cap.", "diff": "Medium"}, {"q": "The thread-like network of fungal cells is called:", "options": "Mycelium,Root system,Xylem,Phloem", "correct": 0, "explain": "Mycelium is the network of thread-like hyphae that absorb nutrients.", "diff": "Medium"}, {"q": "Why is correct mushroom identification important?", "options": "For decoration,Some mushrooms are poisonous,All mushrooms taste the same,Mushrooms are plants", "correct": 1, "explain": "Some wild mushrooms are toxic, so misidentification can be dangerous.", "diff": "Medium"}]}, {"id": "c9u4", "title": "Evolution", "intro": "Evolution explains how species change over long periods of time through natural selection and adaptation.", "objectives": ["Explain the theory of natural selection", "Describe evidence for evolution", "Understand the concept of adaptation"], "summary": "Evolution is the gradual change in species over generations, driven mainly by natural selection where better-adapted individuals survive and reproduce. Fossils, comparative anatomy, and DNA provide evidence supporting evolution.", "definitions": [{"term": "Natural Selection", "def": "The process where organisms better adapted to their environment survive and reproduce more."}, {"term": "Adaptation", "def": "A trait that helps an organism survive in its environment."}, {"term": "Fossil", "def": "The preserved remains or traces of an ancient organism."}], "concepts": [{"name": "Natural Selection", "def": "Individuals with favourable traits are more likely to survive and pass on their genes.", "example": "Peppered moths with darker colour surviving better in polluted areas."}, {"name": "Adaptation", "def": "Physical or behavioural traits shaped by evolution to suit an environment.", "example": "A polar bear's thick fur adapts it to cold climates."}], "examples": ["Darwin's finches developed different beak shapes suited to different foods.", "Fossils show gradual changes in horse species over millions of years."], "questions": [{"q": "Who proposed the theory of natural selection?", "options": "Newton,Darwin,Einstein,Mendel", "correct": 1, "explain": "Charles Darwin proposed the theory of evolution by natural selection.", "diff": "Medium"}, {"q": "A trait that helps an organism survive in its environment is called:", "options": "Mutation,Adaptation,Extinction,Fossilization", "correct": 1, "explain": "Adaptation refers to traits that improve survival chances.", "diff": "Medium"}, {"q": "Preserved remains of ancient organisms are called:", "options": "Minerals,Fossils,Sediments,Spores", "correct": 1, "explain": "Fossils provide physical evidence of past life forms.", "diff": "Medium"}, {"q": "Natural selection favours organisms that are:", "options": "Weakest,Best adapted to their environment,Largest in size,Randomly chosen", "correct": 1, "explain": "Better-adapted individuals are more likely to survive and reproduce.", "diff": "Medium"}]}, {"id": "c9u5", "title": "Body Structure and Life Process", "intro": "This unit examines how the human body is organized into systems that carry out essential life processes such as digestion and circulation.", "objectives": ["Describe the organization of the human body", "Explain the function of major organ systems", "Relate structure to function in organs"], "summary": "The human body is organized from cells to tissues, organs, and organ systems, each performing specific life processes. Systems like the digestive and circulatory systems work together to keep the body functioning.", "definitions": [{"term": "Tissue", "def": "A group of similar cells performing a specific function."}, {"term": "Organ", "def": "A structure made of different tissues working together for a function."}, {"term": "Organ System", "def": "A group of organs working together to perform a major body function."}], "concepts": [{"name": "Digestive System", "def": "Breaks down food into nutrients the body can absorb.", "example": "The stomach churns food with acid to aid digestion."}, {"name": "Circulatory System", "def": "Transports blood, oxygen, and nutrients throughout the body.", "example": "The heart pumps blood through arteries and veins."}], "examples": ["The heart is an organ made of muscle tissue that pumps blood.", "The stomach and intestines work together in the digestive system."], "questions": [{"q": "The correct order of body organization from smallest to largest is:", "options": "Organ, Tissue, Cell, System,Cell, Tissue, Organ, System,System, Organ, Tissue, Cell,Tissue, Cell, System, Organ", "correct": 1, "explain": "Body organization proceeds from cells to tissues to organs to systems.", "diff": "Medium"}, {"q": "Which organ pumps blood throughout the body?", "options": "Lungs,Heart,Liver,Kidney", "correct": 1, "explain": "The heart is the muscular organ responsible for pumping blood.", "diff": "Medium"}, {"q": "A group of similar cells performing a function is called a:", "options": "Organ,System,Tissue,Organelle", "correct": 2, "explain": "Tissues are made of similar cells working together.", "diff": "Medium"}, {"q": "The digestive system's main function is to:", "options": "Pump blood,Break down food into nutrients,Filter air,Produce hormones", "correct": 1, "explain": "The digestive system processes food into absorbable nutrients.", "diff": "Medium"}]}, {"id": "c9u6", "title": "Nature and Environment", "intro": "This unit explores natural ecosystems, cycles like the water and carbon cycle, and how humans interact with the environment.", "objectives": ["Describe the water cycle", "Explain the carbon cycle", "Discuss human impact on natural cycles"], "summary": "Nature operates through cycles such as the water cycle and carbon cycle that recycle essential materials. Human activities like burning fossil fuels can disrupt these natural cycles and affect the environment.", "definitions": [{"term": "Water Cycle", "def": "The continuous movement of water through evaporation, condensation, and precipitation."}, {"term": "Carbon Cycle", "def": "The movement of carbon between the atmosphere, living organisms, and the earth."}, {"term": "Greenhouse Gas", "def": "A gas that traps heat in the atmosphere, such as carbon dioxide."}], "concepts": [{"name": "Water Cycle Stages", "def": "Water evaporates, condenses into clouds, and falls as precipitation.", "example": "Rain falling from clouds formed by evaporated ocean water."}, {"name": "Carbon Cycle", "def": "Plants absorb carbon dioxide, and it is released back through respiration and combustion.", "example": "Burning fuel releases carbon dioxide stored in fossil fuels."}], "examples": ["Rain replenishing rivers is part of the water cycle.", "Deforestation reduces the number of trees absorbing carbon dioxide."], "questions": [{"q": "The process by which water vapour turns into liquid droplets is called:", "options": "Evaporation,Condensation,Precipitation,Sublimation", "correct": 1, "explain": "Condensation is water vapour changing into liquid form.", "diff": "Medium"}, {"q": "Which gas is a major greenhouse gas released by burning fossil fuels?", "options": "Oxygen,Nitrogen,Carbon dioxide,Helium", "correct": 2, "explain": "Carbon dioxide traps heat in the atmosphere and is released by combustion.", "diff": "Medium"}, {"q": "Plants help the carbon cycle by:", "options": "Releasing carbon dioxide only,Absorbing carbon dioxide during photosynthesis,Producing oxygen only at night,Storing water", "correct": 1, "explain": "Plants absorb carbon dioxide from the air during photosynthesis.", "diff": "Medium"}, {"q": "Rain falling from clouds is called:", "options": "Evaporation,Condensation,Precipitation,Transpiration", "correct": 2, "explain": "Precipitation is water falling from the atmosphere as rain, snow, etc.", "diff": "Medium"}]}, {"id": "c9u7", "title": "Force and Motion", "intro": "This unit builds on motion concepts by studying types of forces, momentum, and the laws that govern the motion of objects.", "objectives": ["Explain the concept of momentum", "Describe types of forces", "Apply Newton's laws to real situations"], "summary": "Force is a push or pull that can change an object's motion, and momentum describes the quantity of motion an object has. Newton's laws explain how forces cause acceleration and how objects interact.", "definitions": [{"term": "Momentum", "def": "The product of an object's mass and velocity."}, {"term": "Friction", "def": "A force that opposes motion between two surfaces in contact."}, {"term": "Force", "def": "A push or pull that can change the motion of an object."}], "concepts": [{"name": "Momentum", "def": "Momentum = mass x velocity; it describes how hard it is to stop a moving object.", "example": "A moving truck has more momentum than a moving bicycle at the same speed."}, {"name": "Newton's Third Law", "def": "For every action there is an equal and opposite reaction.", "example": "A swimmer pushes water backward and moves forward."}], "examples": ["A rolling ball slows down due to friction with the ground.", "A rocket launches by expelling gas downward, pushing the rocket upward."], "questions": [{"q": "Momentum is calculated as:", "options": "Mass + velocity,Mass x velocity,Mass / velocity,Velocity - mass", "correct": 1, "explain": "Momentum equals mass multiplied by velocity.", "diff": "Medium"}, {"q": "Friction is a force that:", "options": "Speeds up motion,Opposes motion,Has no effect,Creates energy", "correct": 1, "explain": "Friction acts opposite to the direction of motion, slowing objects down.", "diff": "Medium"}, {"q": "Newton's Third Law states that every action has:", "options": "No reaction,An equal and opposite reaction,A smaller reaction,A delayed reaction", "correct": 1, "explain": "For every action force, there is an equal and opposite reaction force.", "diff": "Medium"}, {"q": "A rocket moves forward by expelling gas backward, illustrating:", "options": "Newton's First Law,Newton's Second Law,Newton's Third Law,Law of gravity", "correct": 2, "explain": "This is a direct example of action-reaction pairs in Newton's Third Law.", "diff": "Medium"}]}, {"id": "c9u8", "title": "Simple Machine", "intro": "Simple machines make work easier by changing the size or direction of force applied, and this unit studies levers, pulleys, and inclined planes.", "objectives": ["Identify types of simple machines", "Calculate mechanical advantage of a lever", "Explain how inclined planes reduce effort"], "summary": "Simple machines like levers, pulleys, wheels, and inclined planes reduce the effort needed to do work by changing force or direction. Mechanical advantage measures how much a machine multiplies input force.", "definitions": [{"term": "Lever", "def": "A rigid bar that pivots around a fixed point called a fulcrum."}, {"term": "Fulcrum", "def": "The fixed point on which a lever pivots."}, {"term": "Inclined Plane", "def": "A flat surface set at an angle, used to raise objects with less force."}], "concepts": [{"name": "Types of Levers", "def": "Levers are classified into first, second, and third class based on the position of fulcrum, load, and effort.", "example": "A see-saw is a first-class lever."}, {"name": "Inclined Plane", "def": "Reduces the force needed to lift an object by increasing the distance over which force is applied.", "example": "A ramp used to load boxes into a truck."}], "examples": ["A crowbar used to lift a heavy stone is a lever.", "A ramp at a building entrance is an inclined plane."], "questions": [{"q": "The fixed point around which a lever turns is called the:", "options": "Load,Effort,Fulcrum,Force", "correct": 2, "explain": "The fulcrum is the pivot point of a lever.", "diff": "Medium"}, {"q": "A ramp used to lift heavy boxes is an example of a(n):", "options": "Lever,Pulley,Inclined plane,Wheel and axle", "correct": 2, "explain": "An inclined plane reduces the force needed by spreading it over distance.", "diff": "Medium"}, {"q": "A see-saw is an example of a:", "options": "Pulley,Wedge,First-class lever,Screw", "correct": 2, "explain": "In a see-saw, the fulcrum is between the load and the effort, making it first-class.", "diff": "Medium"}, {"q": "Simple machines make work easier mainly by:", "options": "Adding energy,Changing force or direction needed,Removing friction completely,Creating new energy", "correct": 1, "explain": "Simple machines redirect or reduce the effort force needed for a task.", "diff": "Medium"}]}, {"id": "c9u9", "title": "Energy", "intro": "This unit explores different forms of energy, how energy transforms from one form to another, and the principle of conservation of energy.", "objectives": ["List different forms of energy", "Explain energy transformation", "State the law of conservation of energy"], "summary": "Energy exists in many forms such as kinetic, potential, chemical, and heat energy, and it can change from one form to another. The law of conservation of energy states that total energy remains constant in a closed system.", "definitions": [{"term": "Kinetic Energy", "def": "The energy an object has due to its motion."}, {"term": "Potential Energy", "def": "Stored energy due to an object's position or state."}, {"term": "Energy Transformation", "def": "The process of changing energy from one form to another."}], "concepts": [{"name": "Conservation of Energy", "def": "Energy is neither created nor destroyed, only transformed.", "example": "A falling apple converts potential energy into kinetic energy."}, {"name": "Renewable vs Non-renewable", "def": "Renewable energy sources replenish naturally, unlike non-renewable fossil fuels.", "example": "Solar energy is renewable; coal is non-renewable."}], "examples": ["A stretched rubber band has potential energy.", "A moving car has kinetic energy due to its motion."], "questions": [{"q": "The energy an object has due to motion is called:", "options": "Potential energy,Kinetic energy,Chemical energy,Heat energy", "correct": 1, "explain": "Kinetic energy depends on an object's motion.", "diff": "Medium"}, {"q": "A stretched bow has which type of energy?", "options": "Kinetic,Potential,Sound,Light", "correct": 1, "explain": "Stored energy due to position or state is potential energy.", "diff": "Medium"}, {"q": "According to the law of conservation of energy, energy can be:", "options": "Created,Destroyed,Transformed but not created or destroyed,Both created and destroyed", "correct": 2, "explain": "Energy only changes form; it is never created or destroyed.", "diff": "Medium"}, {"q": "Which of the following is a renewable energy source?", "options": "Coal,Natural gas,Solar energy,Petroleum", "correct": 2, "explain": "Solar energy is naturally replenished and is a renewable source.", "diff": "Medium"}]}, {"id": "c9u10", "title": "Wave", "intro": "This unit introduces the properties of waves, including wavelength, frequency, amplitude, and the difference between transverse and longitudinal waves.", "objectives": ["Define wavelength, frequency and amplitude", "Differentiate transverse and longitudinal waves", "Explain how sound travels as a wave"], "summary": "A wave transfers energy from one place to another without transferring matter, and it can be described by its wavelength, frequency, and amplitude. Waves are classified as transverse, like light, or longitudinal, like sound.", "definitions": [{"term": "Wavelength", "def": "The distance between two successive crests or troughs of a wave."}, {"term": "Frequency", "def": "The number of complete waves passing a point per second."}, {"term": "Amplitude", "def": "The maximum displacement of a wave from its rest position."}], "concepts": [{"name": "Transverse Wave", "def": "A wave where particles move perpendicular to the direction of wave travel.", "example": "Light waves and water ripples."}, {"name": "Longitudinal Wave", "def": "A wave where particles move parallel to the direction of wave travel.", "example": "Sound waves travelling through air."}], "examples": ["A guitar string vibrating produces sound waves.", "Ripples spreading out on a pond after a stone is dropped."], "questions": [{"q": "The distance between two successive crests of a wave is the:", "options": "Frequency,Amplitude,Wavelength,Period", "correct": 2, "explain": "Wavelength is the distance between two corresponding points on a wave, like crest to crest.", "diff": "Medium"}, {"q": "Sound waves are an example of:", "options": "Transverse waves,Longitudinal waves,Electromagnetic waves,Static waves", "correct": 1, "explain": "Sound waves compress and expand air in the direction of travel, making them longitudinal.", "diff": "Medium"}, {"q": "The number of waves passing a point per second is called:", "options": "Amplitude,Wavelength,Frequency,Speed", "correct": 2, "explain": "Frequency measures how many wave cycles occur per second.", "diff": "Medium"}, {"q": "The maximum displacement of a wave from its rest position is called:", "options": "Wavelength,Amplitude,Frequency,Period", "correct": 1, "explain": "Amplitude describes the height of a wave's crest from the resting line.", "diff": "Medium"}]}, {"id": "c9u11", "title": "Electricity", "intro": "This unit studies electric current, potential difference, resistance, and Ohm's law that governs electrical circuits.", "objectives": ["State Ohm's Law and its formula", "Explain resistance in a circuit", "Differentiate series and parallel circuits"], "summary": "Electricity flows through circuits, and Ohm's Law relates voltage, current, and resistance. Series and parallel circuits differ in how components are connected and how current flows through them.", "definitions": [{"term": "Voltage", "def": "The electrical potential difference that drives current through a circuit."}, {"term": "Resistance", "def": "The opposition to the flow of electric current, measured in ohms."}, {"term": "Ohm's Law", "def": "States that voltage equals current multiplied by resistance (V = IR)."}], "concepts": [{"name": "Series Circuit", "def": "Components connected in a single loop so the same current flows through all.", "example": "A string of old-style decorative lights."}, {"name": "Parallel Circuit", "def": "Components connected across common points so each has its own current path.", "example": "Household wiring where each appliance works independently."}], "examples": ["A resistor added to a circuit reduces current flow.", "Household sockets are wired in parallel so appliances work independently."], "questions": [{"q": "Ohm's Law is expressed as:", "options": "V = I/R,V = IR,V = R/I,I = VR", "correct": 1, "explain": "Ohm's Law states voltage equals current multiplied by resistance.", "diff": "Medium"}, {"q": "Resistance is measured in:", "options": "Volts,Amperes,Ohms,Watts", "correct": 2, "explain": "The unit of electrical resistance is the ohm.", "diff": "Medium"}, {"q": "In a parallel circuit, if one appliance stops working, others:", "options": "Also stop,Continue working,Explode,Reverse direction", "correct": 1, "explain": "Parallel circuits give each component its own path, so others keep working.", "diff": "Medium"}, {"q": "Voltage is also known as:", "options": "Current,Resistance,Potential difference,Power", "correct": 2, "explain": "Voltage refers to the electrical potential difference between two points.", "diff": "Medium"}]}, {"id": "c9u12", "title": "Universe", "intro": "This unit explores the structure of the universe, including stars, galaxies, and theories about its origin.", "objectives": ["Describe the structure of a galaxy", "Explain the Big Bang theory", "Differentiate stars, planets and galaxies"], "summary": "The universe contains billions of galaxies, each made up of billions of stars, planets, and other bodies. The Big Bang theory proposes that the universe began from an extremely hot, dense point and has been expanding ever since.", "definitions": [{"term": "Galaxy", "def": "A massive collection of stars, gas, dust, and dark matter bound together by gravity."}, {"term": "Star", "def": "A giant ball of hot gas that produces light and heat through nuclear fusion."}, {"term": "Big Bang Theory", "def": "The scientific theory that the universe began from a single point and has been expanding."}], "concepts": [{"name": "Milky Way", "def": "The galaxy that contains our solar system.", "example": "On a clear night, the Milky Way appears as a band of light across the sky."}, {"name": "Big Bang Expansion", "def": "Evidence shows galaxies moving away from each other, supporting universe expansion.", "example": "Distant galaxies appear redshifted, indicating they are moving away."}], "examples": ["Our solar system lies within the Milky Way galaxy.", "The Sun is a star that provides light and heat to Earth."], "questions": [{"q": "Our solar system belongs to which galaxy?", "options": "Andromeda,Milky Way,Whirlpool,Sombrero", "correct": 1, "explain": "Our solar system is located within the Milky Way galaxy.", "diff": "Medium"}, {"q": "Stars produce light and heat through:", "options": "Combustion,Nuclear fusion,Evaporation,Reflection", "correct": 1, "explain": "Stars generate energy through nuclear fusion in their cores.", "diff": "Medium"}, {"q": "The Big Bang theory explains the:", "options": "End of the universe,Origin and expansion of the universe,Formation of mountains,Water cycle", "correct": 1, "explain": "The Big Bang theory describes how the universe began and has been expanding.", "diff": "Medium"}, {"q": "A galaxy is best described as a:", "options": "Single star,Collection of stars bound by gravity,Planet with rings,Type of comet", "correct": 1, "explain": "A galaxy is a huge system of stars, gas, and dust held together by gravity.", "diff": "Medium"}]}, {"id": "c9u13", "title": "Information and Communication Technology", "intro": "This unit expands on ICT concepts, covering networking, data security, and the role of software applications in modern life.", "objectives": ["Explain the importance of data security", "Describe types of computer networks", "Discuss the impact of ICT on society"], "summary": "Modern ICT relies on networks like LAN and WAN to connect devices and share data securely. Software applications and internet-based services have transformed communication, education, and business.", "definitions": [{"term": "LAN", "def": "A Local Area Network connecting devices within a small area, like a school."}, {"term": "WAN", "def": "A Wide Area Network connecting devices over large geographical distances."}, {"term": "Data Security", "def": "Protecting digital information from unauthorized access or damage."}], "concepts": [{"name": "Network Types", "def": "LAN covers small areas while WAN covers large regions or countries.", "example": "A school computer lab is a LAN; the internet is a WAN."}, {"name": "Data Security", "def": "Using passwords and encryption to protect information.", "example": "Using a strong password to protect an email account."}], "examples": ["A home Wi-Fi network is an example of a LAN.", "Online banking uses encryption to keep transactions secure."], "questions": [{"q": "A network within a school building is an example of a:", "options": "WAN,LAN,Internet,Server", "correct": 1, "explain": "A Local Area Network (LAN) covers a small area like a building.", "diff": "Medium"}, {"q": "Which of the following helps protect data security?", "options": "Sharing passwords publicly,Using strong passwords and encryption,Ignoring updates,Leaving accounts open", "correct": 1, "explain": "Strong passwords and encryption protect data from unauthorized access.", "diff": "Medium"}, {"q": "A Wide Area Network (WAN) connects devices over:", "options": "A single room,A small building,Large geographical distances,Two computers only", "correct": 2, "explain": "WANs connect networks across large distances, like the internet.", "diff": "Medium"}, {"q": "ICT has impacted society mainly by:", "options": "Slowing communication,Improving communication and access to information,Reducing education,Isolating people completely", "correct": 1, "explain": "ICT has greatly improved communication, education, and information access.", "diff": "Medium"}]}, {"id": "c9u14", "title": "Atomic Structure and Chemical Bond", "intro": "This unit examines the arrangement of electrons in atoms and how atoms bond together to form compounds.", "objectives": ["Describe electron arrangement in atoms", "Differentiate ionic and covalent bonds", "Explain how compounds form through bonding"], "summary": "Atoms bond by either transferring electrons to form ionic bonds or sharing electrons to form covalent bonds. Understanding electron arrangement helps explain why elements react and combine the way they do.", "definitions": [{"term": "Ionic Bond", "def": "A chemical bond formed by the transfer of electrons between atoms."}, {"term": "Covalent Bond", "def": "A chemical bond formed by the sharing of electrons between atoms."}, {"term": "Valence Electron", "def": "An electron in the outermost shell of an atom, involved in bonding."}], "concepts": [{"name": "Ionic Bonding", "def": "Occurs when one atom transfers electrons to another, creating charged ions that attract.", "example": "Sodium transfers an electron to chlorine to form NaCl."}, {"name": "Covalent Bonding", "def": "Occurs when atoms share electrons to fill their outer shells.", "example": "Two hydrogen atoms share electrons to form H2."}], "examples": ["Table salt (NaCl) is held together by ionic bonds.", "Water (H2O) molecules are held together by covalent bonds."], "questions": [{"q": "An ionic bond is formed by the:", "options": "Sharing of electrons,Transfer of electrons,Loss of protons,Gain of neutrons", "correct": 1, "explain": "Ionic bonds form when electrons are transferred from one atom to another.", "diff": "Medium"}, {"q": "A covalent bond involves the:", "options": "Transfer of electrons,Sharing of electrons,Loss of neutrons,Gain of protons", "correct": 1, "explain": "Covalent bonds form when atoms share electron pairs.", "diff": "Medium"}, {"q": "Electrons in the outermost shell of an atom are called:", "options": "Core electrons,Valence electrons,Free electrons,Neutral electrons", "correct": 1, "explain": "Valence electrons occupy the outer shell and take part in bonding.", "diff": "Medium"}, {"q": "Which compound is held together by ionic bonds?", "options": "Water,Oxygen gas,Sodium chloride,Hydrogen gas", "correct": 2, "explain": "Sodium chloride (table salt) forms through the transfer of electrons, i.e., ionic bonding.", "diff": "Medium"}]}, {"id": "c9u15", "title": "Chemical Reaction", "intro": "This unit explores how chemical reactions occur, the signs that indicate a reaction has taken place, and different types of reactions.", "objectives": ["Identify signs of a chemical reaction", "Classify types of chemical reactions", "Write simple chemical equations"], "summary": "A chemical reaction occurs when substances transform into new substances with different properties, shown by signs such as gas production, colour change, or heat release. Reactions can be classified as combination, decomposition, displacement, or combustion.", "definitions": [{"term": "Chemical Reaction", "def": "A process where reactants transform into new products with different properties."}, {"term": "Reactant", "def": "A substance that takes part in and is changed by a chemical reaction."}, {"term": "Product", "def": "A substance formed as a result of a chemical reaction."}], "concepts": [{"name": "Signs of a Reaction", "def": "Colour change, gas bubbles, temperature change, or precipitate formation indicate a reaction.", "example": "Iron rusting shows a colour change from a chemical reaction."}, {"name": "Combustion Reaction", "def": "A reaction where a substance reacts with oxygen, releasing heat and light.", "example": "Burning wood in a fireplace."}], "examples": ["Baking soda and vinegar react to produce carbon dioxide gas.", "Iron nails rusting over time due to reaction with oxygen and water."], "questions": [{"q": "Which of the following is a sign of a chemical reaction?", "options": "No change in colour,Gas bubble formation,Same mass exactly,Constant temperature always", "correct": 1, "explain": "Gas production is a common sign that a chemical reaction has occurred.", "diff": "Medium"}, {"q": "A substance formed as a result of a reaction is called a:", "options": "Reactant,Catalyst,Product,Solvent", "correct": 2, "explain": "The product is the new substance formed after the reaction.", "diff": "Medium"}, {"q": "Burning wood is an example of a:", "options": "Decomposition reaction,Combustion reaction,Displacement reaction,Neutralization reaction", "correct": 1, "explain": "Combustion involves a substance reacting with oxygen, releasing heat and light.", "diff": "Medium"}, {"q": "Iron rusting is caused by a reaction between iron and:", "options": "Nitrogen,Oxygen and water,Carbon dioxide,Helium", "correct": 1, "explain": "Rust forms when iron reacts with oxygen and moisture in the air.", "diff": "Medium"}]}, {"id": "c9u16", "title": "Gases", "intro": "This unit covers the properties of common gases, their preparation, and their uses in daily life and industry.", "objectives": ["List properties of oxygen, hydrogen and carbon dioxide", "Describe simple methods to prepare common gases", "Explain uses of gases in daily life"], "summary": "Gases such as oxygen, hydrogen, and carbon dioxide have distinct properties and can be prepared through simple laboratory methods. These gases have important daily uses, from breathing to industrial processes.", "definitions": [{"term": "Oxygen", "def": "A colourless, odourless gas essential for respiration and combustion."}, {"term": "Hydrogen", "def": "The lightest gas, highly flammable and used in fuel cells."}, {"term": "Carbon Dioxide", "def": "A gas produced by respiration and combustion, used by plants in photosynthesis."}], "concepts": [{"name": "Testing for Gases", "def": "Specific tests identify gases, such as a glowing splint relighting in oxygen.", "example": "A glowing splint bursts into flame in the presence of oxygen."}, {"name": "Carbon Dioxide Test", "def": "Carbon dioxide turns limewater milky/cloudy.", "example": "Blowing exhaled breath through limewater turns it cloudy."}], "examples": ["Oxygen is used by hospitals to help patients breathe.", "Carbon dioxide is used in fizzy drinks to create bubbles."], "questions": [{"q": "Which gas relights a glowing splint?", "options": "Hydrogen,Oxygen,Carbon dioxide,Nitrogen", "correct": 1, "explain": "Oxygen supports combustion, causing a glowing splint to burst into flame.", "diff": "Medium"}, {"q": "Carbon dioxide turns limewater:", "options": "Blue,Milky/cloudy,Red,Colourless", "correct": 1, "explain": "Carbon dioxide reacts with limewater to form a cloudy precipitate.", "diff": "Medium"}, {"q": "Which gas is the lightest and highly flammable?", "options": "Oxygen,Carbon dioxide,Hydrogen,Nitrogen", "correct": 2, "explain": "Hydrogen is the lightest known gas and is highly flammable.", "diff": "Medium"}, {"q": "Plants use carbon dioxide during the process of:", "options": "Respiration,Photosynthesis,Transpiration,Digestion", "correct": 1, "explain": "Plants absorb carbon dioxide as a raw material for photosynthesis.", "diff": "Medium"}]}, {"id": "c9u17", "title": "Metals and Non-metals", "intro": "This unit compares the physical and chemical properties of metals and non-metals and their everyday uses.", "objectives": ["Compare properties of metals and non-metals", "Explain reactivity of common metals", "Identify uses of metals and non-metals"], "summary": "Metals are generally shiny, malleable, and good conductors of heat and electricity, while non-metals tend to be dull and poor conductors. Different metals react differently with water and acids, which relates to their position in the reactivity series.", "definitions": [{"term": "Malleability", "def": "The property of a metal that allows it to be hammered into thin sheets."}, {"term": "Ductility", "def": "The property of a metal that allows it to be drawn into wires."}, {"term": "Reactivity Series", "def": "A list of metals arranged in order of decreasing reactivity."}], "concepts": [{"name": "Metal Properties", "def": "Metals conduct heat and electricity well and are malleable and ductile.", "example": "Copper is drawn into wires because it is ductile."}, {"name": "Non-metal Properties", "def": "Non-metals are typically brittle, dull, and poor conductors.", "example": "Sulfur is brittle and does not conduct electricity."}], "examples": ["Aluminium is used to make cooking foil because it is malleable.", "Copper wires are used in electrical wiring because copper conducts electricity well."], "questions": [{"q": "The property that allows metals to be hammered into sheets is called:", "options": "Ductility,Malleability,Conductivity,Reactivity", "correct": 1, "explain": "Malleability is the ability of a metal to be shaped into thin sheets.", "diff": "Medium"}, {"q": "Which property allows a metal to be drawn into wires?", "options": "Malleability,Ductility,Brittleness,Density", "correct": 1, "explain": "Ductility is the ability of a metal to be stretched into a wire.", "diff": "Medium"}, {"q": "Non-metals are generally:", "options": "Good conductors,Poor conductors,Malleable,Shiny", "correct": 1, "explain": "Non-metals are usually poor conductors of heat and electricity.", "diff": "Medium"}, {"q": "Copper is widely used in electrical wiring because it is:", "options": "A poor conductor,Brittle,A good conductor of electricity,Non-reactive with air", "correct": 2, "explain": "Copper's high electrical conductivity makes it ideal for wiring.", "diff": "Medium"}]}, {"id": "c9u18", "title": "Carbon and its Compounds", "intro": "This unit introduces carbon's unique bonding ability and the compounds it forms, including hydrocarbons.", "objectives": ["Explain why carbon forms many compounds", "Describe simple hydrocarbons", "Differentiate saturated and unsaturated hydrocarbons"], "summary": "Carbon can form four bonds and link with other carbon atoms, allowing it to create a vast number of compounds, including hydrocarbons made only of carbon and hydrogen. Hydrocarbons are classified as saturated or unsaturated based on their bonding.", "definitions": [{"term": "Hydrocarbon", "def": "A compound made up only of carbon and hydrogen atoms."}, {"term": "Saturated Hydrocarbon", "def": "A hydrocarbon with only single bonds between carbon atoms."}, {"term": "Unsaturated Hydrocarbon", "def": "A hydrocarbon containing at least one double or triple bond between carbon atoms."}], "concepts": [{"name": "Catenation", "def": "Carbon's ability to form long chains and rings by bonding with itself.", "example": "Long chains of carbon atoms found in candle wax."}, {"name": "Saturated vs Unsaturated", "def": "Saturated hydrocarbons have single bonds only; unsaturated have double or triple bonds.", "example": "Methane is saturated; ethylene is unsaturated."}], "examples": ["Natural gas is mostly made up of methane, a simple hydrocarbon.", "Candle wax is a hydrocarbon that produces light and heat when burned."], "questions": [{"q": "A compound made only of carbon and hydrogen is called a:", "options": "Carbohydrate,Hydrocarbon,Mineral,Alloy", "correct": 1, "explain": "Hydrocarbons consist solely of carbon and hydrogen atoms.", "diff": "Medium"}, {"q": "Carbon's ability to bond with itself to form chains is called:", "options": "Catenation,Ionization,Oxidation,Polymerization", "correct": 0, "explain": "Catenation is carbon's unique ability to form long chains and rings.", "diff": "Medium"}, {"q": "A hydrocarbon with only single bonds is called:", "options": "Unsaturated,Saturated,Aromatic,Ionic", "correct": 1, "explain": "Saturated hydrocarbons contain only single carbon-carbon bonds.", "diff": "Medium"}, {"q": "Which of these is a simple hydrocarbon found in natural gas?", "options": "Water,Methane,Salt,Oxygen", "correct": 1, "explain": "Methane (CH4) is the simplest hydrocarbon and the main component of natural gas.", "diff": "Medium"}]}, {"id": "c9u19", "title": "Materials Used in Agriculture", "intro": "This unit covers materials important to farming, such as fertilizers, pesticides, and soil components that support crop growth.", "objectives": ["Differentiate organic and chemical fertilizers", "Explain the role of pesticides in agriculture", "Describe key components of fertile soil"], "summary": "Agriculture relies on materials like fertilizers to replenish soil nutrients and pesticides to protect crops from pests. Fertile soil contains a balance of minerals, organic matter, air, and water needed for healthy plant growth.", "definitions": [{"term": "Fertilizer", "def": "A substance added to soil to supply nutrients for plant growth."}, {"term": "Pesticide", "def": "A chemical used to kill or control pests that damage crops."}, {"term": "Humus", "def": "Organic matter in soil formed from decomposed plant and animal material."}], "concepts": [{"name": "Organic vs Chemical Fertilizer", "def": "Organic fertilizers come from natural sources like compost; chemical fertilizers are manufactured.", "example": "Cow dung compost is an organic fertilizer; urea is a chemical fertilizer."}, {"name": "Soil Fertility", "def": "Fertile soil has a mix of minerals, humus, water, and air to support plants.", "example": "Adding compost improves soil fertility for better crop yield."}], "examples": ["Farmers use compost to naturally enrich soil.", "Pesticides are sprayed on crops to protect them from insect damage."], "questions": [{"q": "A substance added to soil to supply nutrients is called:", "options": "Pesticide,Fertilizer,Herbicide,Humus", "correct": 1, "explain": "Fertilizers replenish nutrients needed for healthy plant growth.", "diff": "Medium"}, {"q": "Organic matter in soil formed from decomposed material is called:", "options": "Fertilizer,Humus,Pesticide,Mineral", "correct": 1, "explain": "Humus is decomposed organic matter that enriches soil.", "diff": "Medium"}, {"q": "Pesticides are used mainly to:", "options": "Add nutrients to soil,Control pests damaging crops,Increase soil water,Change soil colour", "correct": 1, "explain": "Pesticides protect crops by controlling harmful insects and pests.", "diff": "Medium"}, {"q": "Which of the following is an example of an organic fertilizer?", "options": "Urea,Cow dung compost,Ammonium nitrate,Synthetic nitrogen", "correct": 1, "explain": "Compost made from natural waste like cow dung is an organic fertilizer.", "diff": "Medium"}]}], "10": [{"id": "c10u1", "title": "Scientific Study", "intro": "This unit deepens scientific inquiry skills at the SEE level, focusing on designing valid experiments and analyzing data accurately.", "objectives": ["Design a valid scientific experiment", "Analyze experimental data for patterns", "Evaluate the reliability of scientific conclusions"], "summary": "Rigorous scientific study requires clear hypotheses, controlled variables, and repeated trials to ensure reliable results. Analyzing data for patterns allows scientists to draw valid, evidence-based conclusions.", "definitions": [{"term": "Reliability", "def": "The consistency of results when an experiment is repeated."}, {"term": "Validity", "def": "The extent to which an experiment measures what it intends to measure."}, {"term": "Data Analysis", "def": "Examining collected data to identify patterns and draw conclusions."}], "concepts": [{"name": "Repeat Trials", "def": "Conducting an experiment multiple times to check consistency of results.", "example": "Measuring plant growth over five separate pots for reliability."}, {"name": "Drawing Conclusions", "def": "Using analyzed data to support or reject a hypothesis.", "example": "Concluding a fertilizer increases growth based on consistent trial results."}], "examples": ["Repeating a titration three times to ensure accurate results.", "Graphing data from an experiment to spot trends over time."], "questions": [{"q": "Why do scientists repeat experiments multiple times?", "options": "To waste time,To check reliability of results,To confuse readers,To use more chemicals", "correct": 1, "explain": "Repetition helps confirm that results are consistent and reliable.", "diff": "Medium"}, {"q": "Validity in an experiment refers to:", "options": "Speed of the experiment,Whether it measures what it intends to,The cost of materials,The number of people involved", "correct": 1, "explain": "Validity means the experiment truly tests what it claims to test.", "diff": "Medium"}, {"q": "Analyzing data mainly helps scientists to:", "options": "Ignore trends,Identify patterns and draw conclusions,Avoid conclusions,Repeat mistakes", "correct": 1, "explain": "Data analysis reveals patterns that support scientific conclusions.", "diff": "Medium"}, {"q": "A conclusion in an experiment should be based on:", "options": "Guesswork,Analyzed data and evidence,Personal opinion,Popular belief", "correct": 1, "explain": "Conclusions must be grounded in the evidence collected during the experiment.", "diff": "Medium"}]}, {"id": "c10u2", "title": "Classification of Living Beings", "intro": "This unit extends classification concepts to phylum and class level, exploring how organisms are grouped in greater detail.", "objectives": ["Classify animals into major phyla", "Classify plants into major groups", "Understand hierarchical classification"], "summary": "Living organisms are classified hierarchically from kingdom down to species, with animals grouped into phyla like Chordata and Arthropoda, and plants into groups like flowering and non-flowering plants. This detailed system helps track evolutionary relationships.", "definitions": [{"term": "Phylum", "def": "A major classification rank grouping organisms with a similar basic body plan."}, {"term": "Vertebrate", "def": "An animal that has a backbone."}, {"term": "Invertebrate", "def": "An animal that lacks a backbone."}], "concepts": [{"name": "Animal Classification", "def": "Animals are grouped into phyla such as Chordata (with backbone) and Arthropoda (jointed legs).", "example": "Fish and humans belong to phylum Chordata; insects belong to Arthropoda."}, {"name": "Plant Classification", "def": "Plants are grouped by features like seed production and flowering.", "example": "Ferns are non-flowering plants; roses are flowering plants."}], "examples": ["Insects, with jointed legs and exoskeletons, belong to phylum Arthropoda.", "Humans, having a backbone, belong to phylum Chordata."], "questions": [{"q": "Animals with a backbone are called:", "options": "Invertebrates,Vertebrates,Arthropods,Mollusks", "correct": 1, "explain": "Vertebrates are animals that possess a backbone.", "diff": "Medium"}, {"q": "Insects belong to which phylum?", "options": "Chordata,Arthropoda,Mollusca,Annelida", "correct": 1, "explain": "Insects have jointed legs and exoskeletons, characteristic of phylum Arthropoda.", "diff": "Medium"}, {"q": "A major classification rank grouping organisms with a similar body plan is called a:", "options": "Species,Phylum,Kingdom,Genus", "correct": 1, "explain": "Phylum groups organisms sharing a fundamental body structure.", "diff": "Medium"}, {"q": "Ferns, which do not produce flowers, are classified as:", "options": "Flowering plants,Non-flowering plants,Vertebrates,Fungi", "correct": 1, "explain": "Ferns reproduce via spores and are non-flowering plants.", "diff": "Medium"}]}, {"id": "c10u3", "title": "Life Cycle of Honeybee", "intro": "This unit studies the stages of a honeybee's life cycle and the social structure of a bee colony.", "objectives": ["Describe the stages of honeybee metamorphosis", "Explain roles within a bee colony", "Discuss the importance of bees in pollination"], "summary": "Honeybees undergo complete metamorphosis through egg, larva, pupa, and adult stages. A bee colony has a queen, worker bees, and drones, each with specific roles, and bees play a vital role in pollinating crops.", "definitions": [{"term": "Metamorphosis", "def": "A process of transformation through distinct life stages."}, {"term": "Queen Bee", "def": "The single reproductive female in a bee colony that lays eggs."}, {"term": "Pollination", "def": "The transfer of pollen from one flower to another, aiding reproduction in plants."}], "concepts": [{"name": "Bee Life Cycle", "def": "Egg develops into larva, then pupa, then adult bee.", "example": "A worker bee larva is fed royal jelly before pupating."}, {"name": "Colony Roles", "def": "The queen lays eggs, workers gather food and maintain the hive, and drones mate with the queen.", "example": "Worker bees forage for nectar and pollen daily."}], "examples": ["Bees pollinate flowers while collecting nectar, helping fruit form.", "A beehive has one queen, thousands of workers, and a few hundred drones."], "questions": [{"q": "What are the four stages of a honeybee's life cycle?", "options": "Egg, larva, pupa, adult,Egg, nymph, adult, death,Larva, egg, adult, pupa,Pupa, egg, larva, death", "correct": 0, "explain": "Honeybees undergo complete metamorphosis: egg, larva, pupa, adult.", "diff": "Medium"}, {"q": "Who is the only egg-laying female in a bee colony?", "options": "Worker bee,Drone,Queen bee,Larva", "correct": 2, "explain": "The queen bee is the sole reproductive female that lays eggs.", "diff": "Medium"}, {"q": "Bees help plants reproduce mainly through:", "options": "Photosynthesis,Pollination,Respiration,Fertilization only", "correct": 1, "explain": "Bees transfer pollen between flowers, enabling plant reproduction.", "diff": "Medium"}, {"q": "Which bees are responsible for foraging and maintaining the hive?", "options": "Queen,Drones,Worker bees,Larvae", "correct": 2, "explain": "Worker bees perform most tasks including foraging and hive maintenance.", "diff": "Medium"}]}, {"id": "c10u4", "title": "Heredity", "intro": "This unit explores how traits are passed from parents to offspring through genes and chromosomes, based on Mendel's principles.", "objectives": ["Explain the concept of dominant and recessive traits", "Use a Punnett square to predict offspring traits", "Describe the role of chromosomes and genes"], "summary": "Heredity is the passing of traits from parents to offspring through genes located on chromosomes. Mendel's experiments showed that traits follow predictable patterns, with dominant traits masking recessive ones.", "definitions": [{"term": "Gene", "def": "A unit of heredity that carries information for a specific trait."}, {"term": "Dominant Trait", "def": "A trait that is expressed when at least one dominant allele is present."}, {"term": "Recessive Trait", "def": "A trait that is only expressed when two recessive alleles are present."}], "concepts": [{"name": "Punnett Square", "def": "A diagram used to predict the possible genetic combinations of offspring.", "example": "Crossing a tall (Tt) plant with another tall (Tt) plant predicts a 3:1 ratio of tall to short offspring."}, {"name": "Chromosomes", "def": "Thread-like structures in the nucleus that carry genes.", "example": "Humans have 23 pairs of chromosomes."}], "examples": ["A child inheriting brown eyes because brown is a dominant trait.", "Mendel's pea plants showing tall plants dominate over short plants."], "questions": [{"q": "A trait that masks another trait when both are present is called:", "options": "Recessive,Dominant,Mutant,Hybrid", "correct": 1, "explain": "A dominant trait is expressed over a recessive one when both are present.", "diff": "Medium"}, {"q": "Genes are carried on structures called:", "options": "Ribosomes,Chromosomes,Mitochondria,Vacuoles", "correct": 1, "explain": "Chromosomes in the cell nucleus carry genes.", "diff": "Medium"}, {"q": "A Punnett square is used to predict:", "options": "Plant height directly,Possible genetic combinations of offspring,Weather patterns,Cell division speed", "correct": 1, "explain": "A Punnett square shows possible allele combinations from a genetic cross.", "diff": "Medium"}, {"q": "Mendel is known as the father of:", "options": "Evolution,Genetics,Chemistry,Physics", "correct": 1, "explain": "Gregor Mendel's pea plant experiments founded the study of genetics.", "diff": "Medium"}]}, {"id": "c10u5", "title": "Physiological Structure and Life Processes", "intro": "This unit examines the detailed structure and function of human organ systems, including the nervous, excretory and reproductive systems.", "objectives": ["Explain the function of the nervous system", "Describe the excretory system's role in the body", "Outline the human reproductive system"], "summary": "Human physiology relies on coordinated systems such as the nervous system for control, the excretory system for waste removal, and the reproductive system for producing offspring. Each system has specialized organs performing distinct life processes.", "definitions": [{"term": "Neuron", "def": "A nerve cell that transmits electrical signals in the body."}, {"term": "Excretion", "def": "The process of removing metabolic waste products from the body."}, {"term": "Reproduction", "def": "The biological process by which organisms produce offspring."}], "concepts": [{"name": "Nervous System", "def": "Controls body activities through the brain, spinal cord, and nerves.", "example": "Reflex actions like pulling a hand away from a hot object."}, {"name": "Excretory System", "def": "Removes waste through organs like kidneys, skin, and lungs.", "example": "Kidneys filter blood to produce urine."}], "examples": ["The kidneys filter waste from the blood to form urine.", "Nerves carry signals from the brain to muscles for movement."], "questions": [{"q": "A nerve cell that transmits signals is called a:", "options": "Neuron,Nephron,Alveolus,Villus", "correct": 0, "explain": "Neurons are specialized cells that transmit electrical impulses.", "diff": "Medium"}, {"q": "Which organ is primarily responsible for filtering blood waste?", "options": "Liver,Kidney,Heart,Lungs", "correct": 1, "explain": "The kidneys filter blood and remove waste as urine.", "diff": "Medium"}, {"q": "The process of removing metabolic waste from the body is called:", "options": "Digestion,Excretion,Respiration,Circulation", "correct": 1, "explain": "Excretion is the removal of waste products from metabolism.", "diff": "Medium"}, {"q": "The biological process of producing offspring is called:", "options": "Excretion,Respiration,Reproduction,Digestion", "correct": 2, "explain": "Reproduction is how organisms generate new individuals of their species.", "diff": "Medium"}]}, {"id": "c10u6", "title": "Nature and Environment", "intro": "This unit examines environmental pollution, climate change, and sustainable practices for protecting the natural world.", "objectives": ["Explain causes and effects of climate change", "Describe types of pollution and their impact", "Discuss sustainable practices to protect the environment"], "summary": "Human activities such as burning fossil fuels contribute to climate change and various forms of pollution affecting air, water, and soil. Sustainable practices like recycling and conservation help protect the environment for future generations.", "definitions": [{"term": "Climate Change", "def": "A long-term shift in global temperatures and weather patterns."}, {"term": "Pollution", "def": "The introduction of harmful substances into the environment."}, {"term": "Sustainability", "def": "Meeting present needs without compromising future generations' ability to meet theirs."}], "concepts": [{"name": "Global Warming", "def": "The rise in Earth's average temperature due to increased greenhouse gases.", "example": "Melting glaciers due to rising global temperatures."}, {"name": "Sustainable Practices", "def": "Actions like recycling and using renewable energy that protect resources long-term.", "example": "Using solar panels instead of coal-based electricity."}], "examples": ["Factory smoke contributing to air pollution and climate change.", "Rivers contaminated by industrial waste affecting aquatic life."], "questions": [{"q": "Climate change is mainly caused by an increase in:", "options": "Oxygen levels,Greenhouse gases,Ozone,Nitrogen", "correct": 1, "explain": "Rising greenhouse gas levels trap heat, causing climate change.", "diff": "Medium"}, {"q": "Which of these is a sustainable practice?", "options": "Burning plastic waste,Using renewable energy,Deforestation,Overfishing", "correct": 1, "explain": "Renewable energy use reduces dependence on finite, polluting resources.", "diff": "Medium"}, {"q": "Water pollution can be caused by:", "options": "Clean rainwater,Industrial waste discharge,Planting trees,Recycling paper", "correct": 1, "explain": "Industrial waste released into water bodies causes water pollution.", "diff": "Medium"}, {"q": "Global warming refers to the rise in:", "options": "Sea levels only,Earth's average temperature,Ozone layer thickness,Forest cover", "correct": 1, "explain": "Global warming is the long-term increase in Earth's average temperature.", "diff": "Medium"}]}, {"id": "c10u7", "title": "Force and Motion", "intro": "This unit applies advanced concepts of motion, including circular motion, projectile motion, and gravitational force.", "objectives": ["Explain the concept of gravitational force", "Describe circular motion and centripetal force", "Analyze projectile motion"], "summary": "Gravitational force attracts objects toward each other and depends on mass and distance, as described by Newton's law of gravitation. Circular motion requires a centripetal force directed toward the center, while projectile motion combines horizontal and vertical movement.", "definitions": [{"term": "Gravitational Force", "def": "The attractive force between two masses."}, {"term": "Centripetal Force", "def": "The force directed toward the center that keeps an object moving in a circle."}, {"term": "Projectile Motion", "def": "The curved path of an object launched into the air, influenced by gravity."}], "concepts": [{"name": "Newton's Law of Gravitation", "def": "Every mass attracts every other mass with a force proportional to their masses and inversely proportional to the square of the distance between them.", "example": "The Moon orbits Earth due to gravitational attraction."}, {"name": "Projectile Motion", "def": "An object thrown into the air follows a curved path due to gravity acting on it.", "example": "A football kicked into the air follows a parabolic path."}], "examples": ["A ball thrown at an angle follows a curved projectile path.", "Satellites orbit Earth due to centripetal force balancing gravitational pull."], "questions": [{"q": "The force that keeps a satellite moving in a circular orbit is called:", "options": "Gravitational force only,Centripetal force,Frictional force,Magnetic force", "correct": 1, "explain": "Centripetal force directed toward the center keeps objects in circular motion.", "diff": "Medium"}, {"q": "According to Newton's law of gravitation, gravitational force is inversely proportional to:", "options": "Mass,The square of the distance between objects,Time,Velocity", "correct": 1, "explain": "Gravitational force decreases with the square of the distance between masses.", "diff": "Medium"}, {"q": "The curved path followed by a thrown object is called:", "options": "Circular motion,Projectile motion,Linear motion,Rotational motion", "correct": 1, "explain": "Projectile motion describes the curved path of an object under gravity.", "diff": "Medium"}, {"q": "The Moon orbits the Earth mainly due to:", "options": "Magnetic force,Gravitational force,Electric force,Nuclear force", "correct": 1, "explain": "Earth's gravitational pull keeps the Moon in its orbit.", "diff": "Medium"}]}, {"id": "c10u8", "title": "Pressure", "intro": "This unit explains the concept of pressure in solids, liquids, and gases, and its applications in daily life.", "objectives": ["Define pressure and state its formula", "Explain Pascal's law in liquids", "Describe atmospheric pressure and its effects"], "summary": "Pressure is the force applied per unit area, and it behaves differently in solids, liquids, and gases. Pascal's law explains how pressure applied to a confined liquid is transmitted equally in all directions, which is used in hydraulic systems.", "definitions": [{"term": "Pressure", "def": "The force applied per unit area, measured in pascals."}, {"term": "Pascal's Law", "def": "Pressure applied to an enclosed fluid is transmitted equally in all directions."}, {"term": "Atmospheric Pressure", "def": "The pressure exerted by the weight of the atmosphere on Earth's surface."}], "concepts": [{"name": "Pressure Formula", "def": "Pressure equals force divided by area (P = F/A).", "example": "A sharp knife cuts easily because its small area increases pressure."}, {"name": "Hydraulic Systems", "def": "Machines that use Pascal's law to multiply force through confined liquids.", "example": "A hydraulic car jack lifts heavy vehicles using liquid pressure."}], "examples": ["A drawing pin has a sharp point to increase pressure for easy insertion.", "A hydraulic brake system in cars uses liquid pressure to stop the vehicle."], "questions": [{"q": "Pressure is calculated using the formula:", "options": "P = F x A,P = F/A,P = A/F,P = F + A", "correct": 1, "explain": "Pressure equals force divided by the area over which it acts.", "diff": "Medium"}, {"q": "Pascal's Law applies to pressure in:", "options": "Solids only,Enclosed fluids,Gases only,Vacuum", "correct": 1, "explain": "Pascal's Law describes how pressure is transmitted through enclosed fluids.", "diff": "Medium"}, {"q": "Why does a sharp knife cut more easily than a blunt one?", "options": "It has less mass,It increases pressure due to a smaller area,It has more force,It is heavier", "correct": 1, "explain": "A smaller area concentrates the same force into higher pressure.", "diff": "Medium"}, {"q": "The pressure exerted by the weight of air on Earth's surface is called:", "options": "Water pressure,Atmospheric pressure,Blood pressure,Hydraulic pressure", "correct": 1, "explain": "Atmospheric pressure is caused by the weight of the air above us.", "diff": "Medium"}]}, {"id": "c10u9", "title": "Heat and Energy", "intro": "This unit explores heat transfer methods, temperature measurement, and the relationship between heat and energy.", "objectives": ["Differentiate conduction, convection and radiation", "Explain the concept of specific heat capacity", "Describe temperature measurement scales"], "summary": "Heat transfers through conduction in solids, convection in fluids, and radiation through space. Specific heat capacity explains why different materials require different amounts of energy to change temperature.", "definitions": [{"term": "Conduction", "def": "The transfer of heat through direct contact between particles."}, {"term": "Convection", "def": "The transfer of heat through the movement of fluid particles."}, {"term": "Radiation", "def": "The transfer of heat through electromagnetic waves without needing a medium."}], "concepts": [{"name": "Heat Transfer Methods", "def": "Conduction occurs in solids, convection in liquids/gases, radiation through space.", "example": "A metal spoon heats up by conduction when placed in hot soup."}, {"name": "Specific Heat Capacity", "def": "The amount of heat needed to raise the temperature of 1 kg of a substance by 1 degree Celsius.", "example": "Water has a high specific heat capacity, so it heats up slowly."}], "examples": ["Sunlight warming the Earth through radiation across empty space.", "Boiling water circulating in a pot due to convection currents."], "questions": [{"q": "Heat transfer through direct contact of particles is called:", "options": "Convection,Radiation,Conduction,Evaporation", "correct": 2, "explain": "Conduction occurs when heat passes between particles in direct contact.", "diff": "Medium"}, {"q": "Heat from the Sun reaches Earth mainly through:", "options": "Conduction,Convection,Radiation,Condensation", "correct": 2, "explain": "Radiation transfers heat through space without needing a medium.", "diff": "Medium"}, {"q": "Which method of heat transfer occurs mainly in liquids and gases?", "options": "Conduction,Convection,Radiation,Reflection", "correct": 1, "explain": "Convection involves the movement of heated fluid particles.", "diff": "Medium"}, {"q": "A substance with high specific heat capacity will:", "options": "Heat up quickly,Heat up slowly,Not heat at all,Melt instantly", "correct": 1, "explain": "High specific heat capacity means more energy is needed to raise its temperature.", "diff": "Medium"}]}, {"id": "c10u10", "title": "Waves", "intro": "This unit extends wave concepts to sound and light, covering reflection, refraction, and the electromagnetic spectrum.", "objectives": ["Explain reflection and refraction of waves", "Describe properties of sound waves", "Outline the electromagnetic spectrum"], "summary": "Waves such as sound and light can reflect off surfaces and refract when passing between different media. The electromagnetic spectrum includes a range of waves from radio waves to gamma rays, each with different wavelengths and uses.", "definitions": [{"term": "Reflection", "def": "The bouncing back of a wave when it hits a surface."}, {"term": "Refraction", "def": "The bending of a wave as it passes from one medium to another."}, {"term": "Electromagnetic Spectrum", "def": "The full range of electromagnetic waves ordered by wavelength or frequency."}], "concepts": [{"name": "Sound Reflection", "def": "Sound waves bounce off surfaces, producing echoes.", "example": "An echo heard when shouting in a large empty hall."}, {"name": "Light Refraction", "def": "Light bends when moving between media of different densities.", "example": "A straw appears bent when placed in a glass of water."}], "examples": ["A mirror reflecting light to form an image.", "A prism splitting white light into a rainbow of colours through refraction."], "questions": [{"q": "The bouncing back of a wave from a surface is called:", "options": "Refraction,Reflection,Diffraction,Absorption", "correct": 1, "explain": "Reflection occurs when a wave bounces back off a surface.", "diff": "Medium"}, {"q": "The bending of light as it passes from air into water is called:", "options": "Reflection,Refraction,Reflection and refraction,Diffusion", "correct": 1, "explain": "Refraction is the bending of light when it changes medium.", "diff": "Medium"}, {"q": "An echo is an example of sound:", "options": "Refraction,Absorption,Reflection,Diffraction", "correct": 2, "explain": "An echo occurs because sound waves reflect off a surface back to the listener.", "diff": "Medium"}, {"q": "The electromagnetic spectrum includes which of the following?", "options": "Only visible light,Radio waves to gamma rays,Only sound waves,Only X-rays", "correct": 1, "explain": "The EM spectrum spans a wide range from radio waves to gamma rays.", "diff": "Medium"}]}, {"id": "c10u11", "title": "Electricity and Magnetism", "intro": "This unit examines electromagnetic induction, electric power calculation, and the safe use of household electricity.", "objectives": ["Calculate electric power consumption", "Explain electromagnetic induction", "Describe safety measures for household electricity"], "summary": "Electric power is the rate at which electrical energy is used, calculated as voltage multiplied by current. Electromagnetic induction, discovered by Faraday, explains how changing magnetic fields generate electric current, which is the basis of generators.", "definitions": [{"term": "Electric Power", "def": "The rate at which electrical energy is consumed or produced, measured in watts."}, {"term": "Electromagnetic Induction", "def": "The generation of electric current by a changing magnetic field."}, {"term": "Generator", "def": "A device that converts mechanical energy into electrical energy using electromagnetic induction."}], "concepts": [{"name": "Power Formula", "def": "Electric power equals voltage multiplied by current (P = VI).", "example": "A 100-watt bulb consumes 100 joules of energy per second."}, {"name": "Electromagnetic Induction", "def": "Moving a magnet near a coil of wire induces an electric current in the coil.", "example": "A bicycle dynamo generates electricity as the wheel spins a magnet."}], "examples": ["A power plant generator produces electricity through electromagnetic induction.", "Using a fuse to prevent electrical fires from overloaded circuits."], "questions": [{"q": "Electric power is calculated using the formula:", "options": "P = V + I,P = VI,P = V/I,P = I/V", "correct": 1, "explain": "Power equals voltage multiplied by current.", "diff": "Medium"}, {"q": "Electromagnetic induction is the generation of current by a:", "options": "Chemical reaction,Changing magnetic field,Heat source,Light source", "correct": 1, "explain": "A changing magnetic field induces an electric current in a conductor.", "diff": "Medium"}, {"q": "A generator converts which form of energy to electrical energy?", "options": "Chemical energy,Mechanical energy,Nuclear energy,Sound energy", "correct": 1, "explain": "Generators convert mechanical motion into electrical energy.", "diff": "Medium"}, {"q": "What is used in household circuits to prevent electrical fires from overload?", "options": "Switch,Fuse,Bulb,Battery", "correct": 1, "explain": "A fuse breaks the circuit when current exceeds a safe level, preventing fires.", "diff": "Medium"}]}, {"id": "c10u12", "title": "Universe", "intro": "This unit expands on space science, covering the life cycle of stars, black holes, and space exploration.", "objectives": ["Describe the life cycle of a star", "Explain what a black hole is", "Discuss achievements in space exploration"], "summary": "Stars form from clouds of gas and dust, live for millions to billions of years, and end their lives in different ways depending on their mass, sometimes forming black holes. Space exploration has expanded our understanding of the universe through satellites, telescopes, and missions.", "definitions": [{"term": "Nebula", "def": "A cloud of gas and dust in space where stars are born."}, {"term": "Black Hole", "def": "A region of space with gravity so strong that nothing, not even light, can escape."}, {"term": "Supernova", "def": "A powerful explosion marking the death of a massive star."}], "concepts": [{"name": "Star Life Cycle", "def": "Stars form from nebulae, shine for millions of years, then die as white dwarfs, neutron stars, or black holes.", "example": "Our Sun will eventually become a white dwarf."}, {"name": "Space Exploration", "def": "Using satellites, telescopes, and spacecraft to study the universe.", "example": "Space telescopes capture images of distant galaxies."}], "examples": ["The Hubble Space Telescope has captured images of distant galaxies.", "A massive star ending its life in a supernova explosion."], "questions": [{"q": "A cloud of gas and dust where stars are born is called a:", "options": "Galaxy,Nebula,Black hole,Comet", "correct": 1, "explain": "A nebula is the birthplace of stars, made of gas and dust.", "diff": "Medium"}, {"q": "A region where gravity is so strong that even light cannot escape is called a:", "options": "Supernova,Nebula,Black hole,Asteroid", "correct": 2, "explain": "A black hole has gravity so intense that nothing can escape it, including light.", "diff": "Medium"}, {"q": "A powerful explosion marking the death of a massive star is called a:", "options": "Nebula,Supernova,Eclipse,Meteor", "correct": 1, "explain": "A supernova is the explosive death of a massive star.", "diff": "Medium"}, {"q": "Which tool has helped scientists capture images of distant galaxies?", "options": "Microscope,Space telescope,Barometer,Thermometer", "correct": 1, "explain": "Space telescopes like Hubble capture detailed images of distant space objects.", "diff": "Medium"}]}, {"id": "c10u13", "title": "Information and Communication Technology", "intro": "This unit explores advanced ICT topics including cloud computing, cybersecurity, and emerging digital technologies.", "objectives": ["Explain the concept of cloud computing", "Describe common cybersecurity threats", "Discuss emerging technologies like AI"], "summary": "Cloud computing allows data storage and processing over the internet rather than on local devices. Cybersecurity protects systems from threats like viruses and hacking, and emerging technologies such as artificial intelligence are transforming how ICT is used.", "definitions": [{"term": "Cloud Computing", "def": "Storing and accessing data and programs over the internet instead of a local device."}, {"term": "Cybersecurity", "def": "Protecting computer systems and data from digital attacks."}, {"term": "Artificial Intelligence", "def": "Technology that enables machines to perform tasks that typically require human intelligence."}], "concepts": [{"name": "Cloud Storage", "def": "Data is stored on remote servers accessed via the internet.", "example": "Saving photos to an online cloud drive instead of a phone's memory."}, {"name": "Cybersecurity Threats", "def": "Viruses, malware, and hacking attempts that compromise data security.", "example": "An antivirus program blocking a malicious email attachment."}], "examples": ["Students use cloud storage to access schoolwork from any device.", "Antivirus software protects computers from harmful viruses."], "questions": [{"q": "Cloud computing allows data to be stored and accessed via:", "options": "A local hard drive only,The internet,A CD-ROM,A landline phone", "correct": 1, "explain": "Cloud computing stores and processes data over the internet.", "diff": "Medium"}, {"q": "Protecting computer systems from digital attacks is called:", "options": "Cloud computing,Cybersecurity,Data entry,Networking", "correct": 1, "explain": "Cybersecurity involves defending systems and data from digital threats.", "diff": "Medium"}, {"q": "Artificial intelligence enables machines to:", "options": "Only store data,Perform tasks requiring human-like intelligence,Replace all humans,Only play games", "correct": 1, "explain": "AI allows machines to perform tasks that typically need human reasoning.", "diff": "Medium"}, {"q": "Which of these is a common cybersecurity threat?", "options": "Antivirus software,Firewall,Malware,Strong password", "correct": 2, "explain": "Malware is malicious software designed to damage or exploit systems.", "diff": "Medium"}]}, {"id": "c10u14", "title": "Classification of Elements", "intro": "This unit introduces the periodic table and how elements are classified based on their atomic structure and properties.", "objectives": ["Explain the organization of the periodic table", "Describe trends in groups and periods", "Relate electronic configuration to element position"], "summary": "The periodic table arranges elements by increasing atomic number into rows called periods and columns called groups. Elements in the same group share similar chemical properties due to having the same number of valence electrons.", "definitions": [{"term": "Periodic Table", "def": "A table arranging elements by increasing atomic number and shared properties."}, {"term": "Group", "def": "A vertical column in the periodic table containing elements with similar properties."}, {"term": "Period", "def": "A horizontal row in the periodic table."}], "concepts": [{"name": "Periodic Trends", "def": "Properties like reactivity and atomic size change predictably across periods and groups.", "example": "Reactivity of alkali metals increases going down Group 1."}, {"name": "Groups and Periods", "def": "Elements in the same group have similar valence electrons; elements in the same period have the same number of shells.", "example": "Sodium and potassium, both in Group 1, react similarly with water."}], "examples": ["Sodium and potassium, in the same group, both react vigorously with water.", "Elements in Period 3 all have three electron shells."], "questions": [{"q": "Elements in the periodic table are arranged by increasing:", "options": "Mass only,Atomic number,Colour,Density only", "correct": 1, "explain": "The periodic table orders elements by increasing atomic number.", "diff": "Medium"}, {"q": "A vertical column in the periodic table is called a:", "options": "Period,Group,Series,Block", "correct": 1, "explain": "A group is a vertical column of elements with similar properties.", "diff": "Medium"}, {"q": "Elements in the same group have similar chemical properties because they have the same number of:", "options": "Neutrons,Protons,Valence electrons,Isotopes", "correct": 2, "explain": "Elements in a group share the same number of valence electrons, giving similar reactivity.", "diff": "Medium"}, {"q": "A horizontal row in the periodic table is called a:", "options": "Group,Period,Family,Series", "correct": 1, "explain": "A period is a horizontal row of elements in the periodic table.", "diff": "Medium"}]}, {"id": "c10u15", "title": "Chemical Reaction", "intro": "This unit examines reaction rates, catalysts, and the energy changes that occur during chemical reactions.", "objectives": ["Explain factors affecting reaction rate", "Describe the role of a catalyst", "Differentiate exothermic and endothermic reactions"], "summary": "The rate of a chemical reaction depends on factors like temperature, concentration, and surface area, and catalysts speed up reactions without being consumed. Reactions can release energy as heat, called exothermic, or absorb energy, called endothermic.", "definitions": [{"term": "Catalyst", "def": "A substance that speeds up a chemical reaction without being consumed."}, {"term": "Exothermic Reaction", "def": "A reaction that releases energy, usually as heat."}, {"term": "Endothermic Reaction", "def": "A reaction that absorbs energy from its surroundings."}], "concepts": [{"name": "Reaction Rate Factors", "def": "Higher temperature, concentration, and surface area generally increase reaction rate.", "example": "Powdered chalk reacts faster with acid than a single chalk piece."}, {"name": "Energy Changes", "def": "Exothermic reactions release heat; endothermic reactions absorb heat.", "example": "Burning fuel is exothermic; melting ice is endothermic."}], "examples": ["Adding a catalyst to hydrogen peroxide speeds up its decomposition.", "A cold pack uses an endothermic reaction to absorb heat and feel cool."], "questions": [{"q": "A catalyst speeds up a reaction by:", "options": "Being consumed in the reaction,Lowering the energy needed without being consumed,Increasing reactant mass,Cooling the reaction", "correct": 1, "explain": "Catalysts lower the activation energy and are not used up in the reaction.", "diff": "Medium"}, {"q": "A reaction that releases heat is called:", "options": "Endothermic,Exothermic,Neutral,Catalytic", "correct": 1, "explain": "Exothermic reactions release energy, typically as heat.", "diff": "Medium"}, {"q": "Which factor generally increases the rate of a reaction?", "options": "Lower temperature,Larger particle size,Higher concentration,Removing the catalyst", "correct": 2, "explain": "Higher concentration of reactants generally speeds up a reaction.", "diff": "Medium"}, {"q": "A reaction that absorbs heat from its surroundings is called:", "options": "Exothermic,Endothermic,Combustion,Neutralization", "correct": 1, "explain": "Endothermic reactions take in energy, often cooling their surroundings.", "diff": "Medium"}]}, {"id": "c10u16", "title": "Some Gases", "intro": "This unit studies additional gases including ammonia, chlorine, and sulfur dioxide, along with their industrial importance and hazards.", "objectives": ["Describe properties of ammonia and chlorine", "Explain uses of industrial gases", "Identify hazards associated with toxic gases"], "summary": "Gases such as ammonia, chlorine, and sulfur dioxide have distinctive properties and important industrial uses, from fertilizers to water treatment. Many of these gases are toxic and must be handled with strict safety precautions.", "definitions": [{"term": "Ammonia", "def": "A colourless gas with a pungent smell, used to make fertilizers."}, {"term": "Chlorine", "def": "A greenish-yellow toxic gas used for water purification and disinfection."}, {"term": "Sulfur Dioxide", "def": "A colourless gas with a sharp smell, produced by burning sulfur-containing fuels."}], "concepts": [{"name": "Industrial Uses", "def": "Gases like ammonia and chlorine are used in fertilizers and water treatment respectively.", "example": "Chlorine gas is used to disinfect drinking water supplies."}, {"name": "Gas Hazards", "def": "Many industrial gases are toxic and require careful handling and ventilation.", "example": "Sulfur dioxide can irritate the lungs and contributes to acid rain."}], "examples": ["Ammonia is a key ingredient in producing nitrogen fertilizers.", "Sulfur dioxide released from factories can contribute to acid rain."], "questions": [{"q": "Ammonia gas has a smell that is:", "options": "Sweet,Odourless,Pungent,Fruity", "correct": 2, "explain": "Ammonia is known for its strong, pungent smell.", "diff": "Medium"}, {"q": "Chlorine gas is commonly used to:", "options": "Fertilize soil,Purify drinking water,Power engines,Cool refrigerators", "correct": 1, "explain": "Chlorine disinfects water by killing harmful microorganisms.", "diff": "Medium"}, {"q": "Sulfur dioxide released into the air contributes to:", "options": "Clean rain,Acid rain,Ozone formation,Photosynthesis", "correct": 1, "explain": "Sulfur dioxide reacts with moisture in the air to form acid rain.", "diff": "Medium"}, {"q": "Which gas is a major raw material for making fertilizers?", "options": "Chlorine,Ammonia,Sulfur dioxide,Helium", "correct": 1, "explain": "Ammonia is used to produce nitrogen-based fertilizers.", "diff": "Medium"}]}, {"id": "c10u17", "title": "Metals", "intro": "This unit focuses specifically on metals, their extraction from ores, and their industrial and everyday applications.", "objectives": ["Describe the extraction process of common metals", "Explain the reactivity series of metals", "Discuss the uses of alloys"], "summary": "Metals are extracted from ores through processes like reduction, and their reactivity determines the extraction method used. Alloys combine metals to enhance properties like strength and resistance to corrosion.", "definitions": [{"term": "Ore", "def": "A naturally occurring rock containing a metal in sufficient quantity to be extracted."}, {"term": "Alloy", "def": "A mixture of two or more metals, or a metal and another element, to enhance properties."}, {"term": "Corrosion", "def": "The gradual destruction of a metal due to chemical reactions with its environment."}], "concepts": [{"name": "Metal Extraction", "def": "Metals are extracted from ores using methods like reduction with carbon, depending on reactivity.", "example": "Iron is extracted from iron ore using a blast furnace."}, {"name": "Alloys", "def": "Combining metals creates materials with improved strength or resistance to rust.", "example": "Steel is an alloy of iron and carbon, stronger than pure iron."}], "examples": ["Iron ore is processed in a blast furnace to extract iron.", "Stainless steel, an alloy, resists rusting better than plain iron."], "questions": [{"q": "A naturally occurring rock from which a metal can be extracted is called an:", "options": "Alloy,Ore,Oxide,Isotope", "correct": 1, "explain": "An ore is a mineral source from which metal can be economically extracted.", "diff": "Medium"}, {"q": "A mixture of two or more metals is called a(n):", "options": "Ore,Compound,Alloy,Element", "correct": 2, "explain": "An alloy is a combination of metals designed to improve properties.", "diff": "Medium"}, {"q": "Iron is commonly extracted from its ore using a:", "options": "Blast furnace,Water bath,Solar panel,Freezer", "correct": 0, "explain": "Iron ore is reduced to iron in a blast furnace using carbon.", "diff": "Medium"}, {"q": "The gradual destruction of metal due to reaction with the environment is called:", "options": "Alloying,Extraction,Corrosion,Reduction", "correct": 2, "explain": "Corrosion, such as rusting, occurs when metal reacts with air and moisture.", "diff": "Medium"}]}, {"id": "c10u18", "title": "Hydrocarbons and Their Compounds", "intro": "This unit builds on carbon chemistry by studying different types of hydrocarbons and their derivatives, including alcohols and acids.", "objectives": ["Classify hydrocarbons into alkanes, alkenes and alkynes", "Describe simple organic compounds like alcohols", "Discuss uses of hydrocarbons in daily life"], "summary": "Hydrocarbons are classified as alkanes, alkenes, or alkynes based on their carbon-carbon bonds, and they form the basis of fuels and many industrial products. Derivatives such as alcohols and organic acids are important compounds formed from hydrocarbons.", "definitions": [{"term": "Alkane", "def": "A saturated hydrocarbon containing only single bonds between carbon atoms."}, {"term": "Alkene", "def": "An unsaturated hydrocarbon containing at least one carbon-carbon double bond."}, {"term": "Alcohol", "def": "An organic compound containing a hydroxyl (-OH) group."}], "concepts": [{"name": "Hydrocarbon Types", "def": "Alkanes have single bonds, alkenes have double bonds, and alkynes have triple bonds.", "example": "Methane is an alkane; ethylene is an alkene."}, {"name": "Alcohols", "def": "Organic compounds with a hydroxyl group, used in fuels and beverages.", "example": "Ethanol is used as a fuel additive and in alcoholic drinks."}], "examples": ["Petrol is a mixture of various hydrocarbons used as fuel.", "Ethanol, an alcohol, is used both as a fuel and disinfectant."], "questions": [{"q": "A hydrocarbon with only single bonds between carbons is called an:", "options": "Alkene,Alkyne,Alkane,Alcohol", "correct": 2, "explain": "Alkanes are saturated hydrocarbons containing only single carbon-carbon bonds.", "diff": "Medium"}, {"q": "A hydrocarbon containing a carbon-carbon double bond is called an:", "options": "Alkane,Alkene,Alkyne,Ester", "correct": 1, "explain": "Alkenes are unsaturated hydrocarbons with at least one double bond.", "diff": "Medium"}, {"q": "An organic compound containing a hydroxyl (-OH) group is called an:", "options": "Acid,Alcohol,Alkane,Ester", "correct": 1, "explain": "Alcohols are defined by the presence of a hydroxyl functional group.", "diff": "Medium"}, {"q": "Which of the following is commonly used as a fuel additive and disinfectant?", "options": "Methane,Ethanol,Ethylene,Propane", "correct": 1, "explain": "Ethanol, an alcohol, is widely used as both a fuel additive and disinfectant.", "diff": "Medium"}]}, {"id": "c10u19", "title": "Chemical Use in Daily Life", "intro": "This unit reviews how chemicals such as cleaning agents, cosmetics, and medicines are used safely and responsibly in daily life.", "objectives": ["Identify common chemicals used at home", "Explain the safe handling of household chemicals", "Discuss the responsible use of medicines"], "summary": "Everyday life involves many chemicals, from cleaning agents and cosmetics to medicines, each requiring proper understanding for safe use. Responsible handling and disposal of these chemicals prevent harm to people and the environment.", "definitions": [{"term": "Detergent", "def": "A cleaning agent that removes dirt and grease, often chemically synthesized."}, {"term": "Cosmetic", "def": "A substance applied to the body to cleanse, beautify, or alter appearance."}, {"term": "Medicine", "def": "A substance used to treat, cure, or prevent disease."}], "concepts": [{"name": "Safe Chemical Handling", "def": "Reading labels and following instructions prevents accidents with household chemicals.", "example": "Storing bleach away from children and out of direct sunlight."}, {"name": "Responsible Medicine Use", "def": "Taking medicines only as prescribed prevents harmful side effects.", "example": "Following a doctor's dosage instructions for antibiotics."}], "examples": ["Reading warning labels before using strong cleaning chemicals.", "Taking prescribed medicine at the correct dosage and time."], "questions": [{"q": "Which of the following is a cleaning agent used at home?", "options": "Ethanol,Detergent,Ammonia gas,Chlorine gas", "correct": 1, "explain": "Detergents are common household chemicals used for cleaning.", "diff": "Medium"}, {"q": "Why should household chemicals be stored properly?", "options": "To make them look nice,To prevent accidents and harm,To increase their smell,To save space only", "correct": 1, "explain": "Proper storage of chemicals prevents accidental poisoning or injury.", "diff": "Medium"}, {"q": "Medicines should be taken:", "options": "In any amount desired,As prescribed by a doctor,Only when convenient,Without reading instructions", "correct": 1, "explain": "Following prescribed dosages ensures medicines are used safely and effectively.", "diff": "Medium"}, {"q": "A substance applied to the body to cleanse or beautify is called a:", "options": "Medicine,Cosmetic,Detergent,Fertilizer", "correct": 1, "explain": "Cosmetics are products used to cleanse, beautify, or alter appearance.", "diff": "Medium"}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dataScript').textContent);
+const CLASS_META = {
+  "8": {name:"CLASS 8", icon:"🔵", cls:"c8", color:"#2E6FEF", emoji:"🧪"},
+  "9": {name:"CLASS 9", icon:"🟢", cls:"c9", color:"#1FA971", emoji:"🔬"},
+  "10":{name:"CLASS 10","icon":"🟠", cls:"c10", color:"#E2762E", emoji:"⚗️"}
+};
+const NAV_ITEMS = [
+  {hash:"home", label:"Home", icon:"🏠"},
+  {hash:"classes", label:"Classes", icon:"📚"},
+  {hash:"lessons", label:"Lessons", icon:"🎬"},
+  {hash:"quiz-select", label:"Quiz", icon:"🎮"},
+  {hash:"progress", label:"Progress", icon:"📊"},
+  {hash:"about", label:"About", icon:"ℹ️"}
+];
+
+function findUnit(classId, unitId){
+  const list = DATA[classId] || [];
+  return list.find(u=>u.id===unitId);
+}
+function allUnitsFlat(){
+  let out=[];
+  Object.keys(DATA).forEach(cid=>{ DATA[cid].forEach(u=>out.push({cid,unit:u})); });
+  return out;
+}
+
+/* ---------------- STORAGE / PROGRESS ---------------- */
+const Progress = {
+  completed: {},      // {"8:c8u1": true}
+  attempts: [],        // [{cid,unitId,score,total,pct,ts}]
+  loaded:false,
+  async load(){
+    try{
+      const c = await window.storage.get('units-completed', false);
+      this.completed = c ? JSON.parse(c.value) : {};
+    }catch(e){ this.completed = {}; }
+    try{
+      const a = await window.storage.get('quiz-attempts', false);
+      this.attempts = a ? JSON.parse(a.value) : [];
+    }catch(e){ this.attempts = []; }
+    this.loaded = true;
+  },
+  async markCompleted(cid, unitId){
+    this.completed[cid+":"+unitId] = true;
+    try{ await window.storage.set('units-completed', JSON.stringify(this.completed), false); }catch(e){}
+  },
+  async addAttempt(rec){
+    this.attempts.push(rec);
+    if(this.attempts.length>200) this.attempts = this.attempts.slice(-200);
+    try{ await window.storage.set('quiz-attempts', JSON.stringify(this.attempts), false); }catch(e){}
+  },
+  isCompleted(cid,unitId){ return !!this.completed[cid+":"+unitId]; },
+  classStats(cid){
+    const units = DATA[cid];
+    const done = units.filter(u=>this.isCompleted(cid,u.id)).length;
+    const atts = this.attempts.filter(a=>a.cid===cid);
+    const best = atts.length? Math.max(...atts.map(a=>a.pct)) : 0;
+    const avg = atts.length? Math.round(atts.reduce((s,a)=>s+a.pct,0)/atts.length) : 0;
+    return {done, total:units.length, pct:Math.round(done/units.length*100), attempts:atts.length, best, avg};
+  },
+  overallStats(){
+    let done=0, total=0;
+    Object.keys(DATA).forEach(cid=>{ total+=DATA[cid].length; done += DATA[cid].filter(u=>this.isCompleted(cid,u.id)).length; });
+    const avg = this.attempts.length? Math.round(this.attempts.reduce((s,a)=>s+a.pct,0)/this.attempts.length):0;
+    return {done,total,attempts:this.attempts.length, avg};
+  }
+};
+
+/* ---------------- PWA INSTALL ---------------- */
+let deferredInstallPrompt = null;
+const isStandaloneDisplay = () =>
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOSDevice = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  app.updateInstallUI();
+});
+window.addEventListener('appinstalled', ()=>{
+  deferredInstallPrompt = null;
+  app.updateInstallUI();
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+/* ---------------- APP ---------------- */
+const app = {
+  quizState: null,
+  animState: {idx:0, playing:false, timer:null},
+  init(){
+    this.renderNav();
+    Progress.load().then(()=>this.route());
+    window.addEventListener('hashchange', ()=>this.route());
+    this.updateInstallUI();
+  },
+  async installApp(){
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      const {outcome} = await deferredInstallPrompt.userChoice;
+      if(outcome==='accepted'){ deferredInstallPrompt = null; }
+      this.updateInstallUI();
+    } else {
+      this.go('about');
+      this.renderInstallCard();
+    }
+  },
+  updateInstallUI(){
+    const headerBtn = document.getElementById('installBtnHeader');
+    if(headerBtn) headerBtn.classList.toggle('show', !!deferredInstallPrompt && !isStandaloneDisplay());
+    this.renderInstallCard();
+  },
+  renderInstallCard(){
+    const body = document.getElementById('installCardBody');
+    if(!body) return;
+    if(isStandaloneDisplay()){
+      body.innerHTML = `<div class="install-status">✅ App already installed and running on this device.</div>`;
+    } else if(deferredInstallPrompt){
+      body.innerHTML = `<button class="install-main-btn" onclick="app.installApp()">📲 INSTALL APP</button>`;
+    } else if(isIOSDevice()){
+      body.innerHTML = `
+        <div class="install-status">ℹ️ Install manually on iPhone/iPad</div>
+        <ol class="install-steps">
+          <li>Tap the Share icon in Safari's toolbar</li>
+          <li>Scroll down and tap "Add to Home Screen"</li>
+          <li>Tap "Add" — the app icon will appear on your home screen</li>
+        </ol>`;
+    } else {
+      body.innerHTML = `
+        <button class="install-main-btn" disabled>📲 INSTALL APP</button>
+        <p style="margin-top:10px;">Your browser hasn't offered an install prompt yet. Open this site in Chrome or Edge, or use your browser menu → "Add to Home screen" / "Install app".</p>`;
+    }
+  },
+  go(hash){ location.hash = hash; },
+  renderNav(){
+    const dn = document.getElementById('desktopNav');
+    const bn = document.getElementById('bottomNav');
+    const drw = document.getElementById('drawerNav');
+    dn.innerHTML = NAV_ITEMS.map(n=>`<a href="#${n.hash}">${n.icon} ${n.label}</a>`).join('');
+    bn.innerHTML = NAV_ITEMS.map(n=>`<a class="bn-item" href="#${n.hash}"><span class="bi">${n.icon}</span>${n.label}</a>`).join('');
+    drw.innerHTML = NAV_ITEMS.map(n=>`<a href="#${n.hash}" onclick="app.toggleDrawer(false)">${n.icon} ${n.label}</a>`).join('');
+  },
+  toggleDrawer(open){
+    document.getElementById('drawerOverlay').classList.toggle('open', open);
+  },
+  drawerBgClick(e){ if(e.target.id==='drawerOverlay') this.toggleDrawer(false); },
+
+  route(){
+    this.toggleDrawer(false);
+    document.getElementById('searchResults').innerHTML='';
+    const hash = (location.hash || '#home').slice(1);
+    const parts = hash.split('/');
+    const root = parts[0];
+    const main = document.getElementById('mainContent');
+    this.highlightNav(root);
+    window.scrollTo(0,0);
+
+    if(root==='home') return this.viewHome(main);
+    if(root==='classes') return this.viewClassesOverview(main);
+    if(root==='lessons') return this.viewClassesOverview(main, true);
+    if(root==='class' ) return this.viewClass(main, parts[1]);
+    if(root==='unit') return this.viewUnit(main, parts[1], parts[2]);
+    if(root==='quiz-select') return this.viewQuizSelect(main, parts[1], parts[2]);
+    if(root==='quiz-play') return this.viewQuizPlay(main);
+    if(root==='quiz-result') return this.viewQuizResult(main);
+    if(root==='progress') return this.viewProgress(main);
+    if(root==='about') return this.viewAbout(main);
+    return this.viewHome(main);
+  },
+  highlightNav(root){
+    document.querySelectorAll('#desktopNav a, #bottomNav a').forEach(a=>{
+      const h = a.getAttribute('href').slice(1);
+      a.classList.toggle('active', h===root || (root==='class'&&h==='classes') || (root==='unit'&&h==='lessons') || (root.startsWith('quiz')&&h==='quiz-select'));
+    });
+  },
+
+  /* ---------- HOME ---------- */
+  viewHome(main){
+    const os = Progress.overallStats();
+    main.innerHTML = `
+    <div class="view">
+      <div class="hero">
+        <div class="eyebrow">Nepal · Class 8, 9 &amp; 10</div>
+        <h1>🧬 INTERACTIVE SCIENCE TECHNOLOGY</h1>
+        <p class="tagline">Learn Science • Explore • Understand • Play</p>
+      </div>
+      <div class="class-grid">
+        ${Object.keys(CLASS_META).map(cid=>this.classCard(cid)).join('')}
+      </div>
+      <div class="section-heading"><h2>Explore the Platform</h2><div class="dash"></div></div>
+      <div class="feature-grid">
+        <div class="feature-card" onclick="app.go('classes')"><div class="fc-icon">📚</div><div class="fc-title">Learn Units</div></div>
+        <div class="feature-card" onclick="app.go('lessons')"><div class="fc-icon">🎬</div><div class="fc-title">Animated Lessons</div></div>
+        <div class="feature-card" onclick="app.go('classes')"><div class="fc-icon">🧪</div><div class="fc-title">Interactive Concepts</div></div>
+        <div class="feature-card" onclick="app.go('quiz-select')"><div class="fc-icon">🎮</div><div class="fc-title">Play Quiz</div></div>
+        <div class="feature-card" onclick="app.go('progress')"><div class="fc-icon">🏆</div><div class="fc-title">Track Progress</div></div>
+      </div>
+      ${os.attempts>0 ? `
+      <div class="section-heading"><h2>Your Snapshot</h2><div class="dash"></div></div>
+      <div class="progress-summary">
+        <div class="psum-card"><div class="pv">${os.done}/${os.total}</div><div class="pl">Units Studied</div></div>
+        <div class="psum-card"><div class="pv">${os.attempts}</div><div class="pl">Quiz Attempts</div></div>
+        <div class="psum-card"><div class="pv">${os.avg}%</div><div class="pl">Average Score</div></div>
+      </div>` : ''}
+    </div>`;
+  },
+  classCard(cid){
+    const m = CLASS_META[cid];
+    const stats = Progress.classStats(cid);
+    return `<button class="class-card ${m.cls}" onclick="app.go('class/${cid}')">
+      <div class="cc-decor">${m.emoji}</div>
+      <div><div class="cc-icon">${m.icon}</div><div class="cc-title">${m.name}</div><div class="cc-sub">${DATA[cid].length} Units · Quizzes · Animations</div></div>
+      <div class="cc-progress">Progress ${stats.pct}%<div class="cc-bar"><i style="width:${stats.pct}%"></i></div></div>
+    </button>`;
+  },
+
+  /* ---------- CLASSES OVERVIEW (used by Classes / Lessons nav) ---------- */
+  viewClassesOverview(main, forLessons){
+    main.innerHTML = `
+    <div class="view">
+      <div class="section-heading"><h2>${forLessons?'Choose a Class for Animated Lessons':'Choose Your Class'}</h2><div class="dash"></div></div>
+      <div class="class-grid">${Object.keys(CLASS_META).map(cid=>this.classCard(cid)).join('')}</div>
+    </div>`;
+  },
+
+  /* ---------- CLASS PAGE ---------- */
+  viewClass(main, cid){
+    if(!DATA[cid]){ main.innerHTML = '<div class="empty-note">Class not found.</div>'; return; }
+    const m = CLASS_META[cid];
+    const units = DATA[cid];
+    main.innerHTML = `
+    <div class="view">
+      <a class="back-btn" href="#home">← Back to Home</a>
+      <div class="class-banner ${m.cls}">
+        <h2>${m.icon} ${m.name}</h2>
+        <p>${units.length} units · Tap a unit to start learning, then play its quiz.</p>
+      </div>
+      <div class="unit-list">
+        ${units.map((u,i)=>{
+          const done = Progress.isCompleted(cid,u.id);
+          return `<div class="specimen-card" style="--tab-color:${m.color}" onclick="app.go('unit/${cid}/${u.id}')">
+            <div class="specimen-top">
+              <div><div class="specimen-num">Unit ${i+1}</div><div class="specimen-title">${u.title}</div></div>
+              <div class="specimen-badge ${done?'done':'todo'}">${done?'✓ Done':'Not started'}</div>
+            </div>
+            <div class="specimen-desc">${u.intro.slice(0,90)}${u.intro.length>90?'…':''}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  },
+
+  /* ---------- UNIT PAGE ---------- */
+  viewUnit(main, cid, unitId){
+    const u = findUnit(cid, unitId);
+    if(!u){ main.innerHTML = '<div class="empty-note">Unit not found.</div>'; return; }
+    const m = CLASS_META[cid];
+    Progress.markCompleted(cid, unitId);
+
+    main.innerHTML = `
+    <div class="view">
+      <a class="back-btn" href="#class/${cid}">← Back to ${m.name}</a>
+      <div class="unit-hero ${m.cls}">
+        <div class="crumb">${m.name} → ${u.title.toUpperCase()}</div>
+        <h2>${u.title}</h2>
+      </div>
+
+      <div class="card-block"><h3>📖 Unit Introduction</h3><p>${u.intro}</p></div>
+
+      <div class="card-block"><h3>🎯 Learning Objectives</h3>
+        <ul class="obj-list">${u.objectives.map(o=>`<li>${o}</li>`).join('')}</ul>
+      </div>
+
+      <div class="card-block"><h3>📝 Unit Summary</h3><p>${u.summary}</p></div>
+
+      <div class="card-block"><h3>🔑 Important Definitions</h3>
+        <div class="def-grid">${u.definitions.map(d=>`<div class="def-card"><b>${d.term}</b><span>${d.def}</span></div>`).join('')}</div>
+      </div>
+
+      <div class="card-block"><h3>💡 Important Concepts <span style="font-weight:400;font-size:11px;color:var(--ink-soft)">(tap to expand)</span></h3>
+        <div class="concept-list" id="conceptList">
+          ${u.concepts.map((c,i)=>`
+            <div class="concept-item" id="concept-${i}">
+              <div class="concept-head" onclick="app.toggleConcept(${i})"><span>${c.name}</span><span class="chev">⌄</span></div>
+              <div class="concept-body"><p>${c.def}</p><div class="qq">Example: ${c.example}</div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card-block"><h3>🌍 Examples</h3>
+        <div class="example-list">${u.examples.map(e=>`<div class="example-item">${e}</div>`).join('')}</div>
+      </div>
+
+      <div class="card-block"><h3>🎬 Interactive Animation</h3>
+        <div id="animArea"></div>
+      </div>
+
+      <div class="card-block"><h3>⚡ Quick Revision</h3>
+        <div class="revision-list">${u.definitions.concat(u.concepts.map(c=>({term:c.name}))).map(d=>`<div class="revision-chip">${d.term}</div>`).join('')}</div>
+      </div>
+
+      <button class="play-quiz-btn" onclick="app.go('quiz-select/${cid}/${unitId}')">🎮 PLAY QUIZ ON THIS UNIT</button>
+    </div>`;
+
+    this.buildAnimScenes(u);
+    this.renderAnimStage();
+  },
+  toggleConcept(i){
+    document.getElementById('concept-'+i).classList.toggle('open');
+  },
+
+  /* ---------- ANIMATION PLAYER ---------- */
+  buildAnimScenes(u){
+    const icons = ['🔬','👨‍🔬','📊','🧪','➡️','💡','📈','🌍'];
+    let scenes = [{icon:'👨‍🔬', title:'Introduction', sub:u.intro}];
+    u.concepts.forEach((c,i)=>{ scenes.push({icon:icons[i%icons.length], title:c.name, sub:c.def+' — e.g., '+c.example}); });
+    scenes.push({icon:'✅', title:'Conclusion', sub:u.summary});
+    this.animState = {idx:0, playing:false, timer:null, scenes};
+  },
+  renderAnimStage(){
+    const st = this.animState;
+    const s = st.scenes[st.idx];
+    const area = document.getElementById('animArea');
+    if(!area) return;
+    area.innerHTML = `
+      <div class="anim-stage">
+        <div class="scene-tag">SCENE ${st.idx+1} / ${st.scenes.length}</div>
+        <div class="scene-icon">${s.icon}</div>
+        <div class="scene-title">${s.title}</div>
+        <div class="scene-sub">${s.sub}</div>
+      </div>
+      <div class="anim-dots">${st.scenes.map((_,i)=>`<i class="${i===st.idx?'active':''}"></i>`).join('')}</div>
+      <div class="anim-controls">
+        <button onclick="app.animPrev()">⏪</button>
+        <button class="primary" onclick="app.animTogglePlay()">${st.playing?'⏸':'▶'}</button>
+        <button onclick="app.animNext()">⏩</button>
+        <button onclick="app.animReplay()">🔄</button>
+      </div>`;
+  },
+  animNext(){ const st=this.animState; st.idx=(st.idx+1)%st.scenes.length; this.renderAnimStage(); },
+  animPrev(){ const st=this.animState; st.idx=(st.idx-1+st.scenes.length)%st.scenes.length; this.renderAnimStage(); },
+  animReplay(){ const st=this.animState; st.idx=0; st.playing=false; clearInterval(st.timer); this.renderAnimStage(); },
+  animTogglePlay(){
+    const st = this.animState;
+    st.playing = !st.playing;
+    if(st.playing){
+      st.timer = setInterval(()=>{ this.animState.idx=(this.animState.idx+1)%this.animState.scenes.length; this.renderAnimStage(); }, 2600);
+    } else { clearInterval(st.timer); }
+    this.renderAnimStage();
+  },
+
+  /* ---------- QUIZ SELECT ---------- */
+  viewQuizSelect(main, presetCid, presetUnit){
+    if(!this._qsel) this._qsel = {cid:presetCid||null, unitId:presetUnit||null, count:10, diff:'Medium', timer:true};
+    const qs = this._qsel;
+    if(presetCid) qs.cid = presetCid;
+    if(presetUnit) qs.unitId = presetUnit;
+
+    let step = !qs.cid ? 1 : (!qs.unitId ? 2 : 3);
+
+    let html = `<div class="view">
+      <div class="section-heading"><h2>🎮 Play Quiz</h2><div class="dash"></div></div>
+      <div class="step-track"><div class="${step>=1?'active':''}"></div><div class="${step>=2?'active':''}"></div><div class="${step>=3?'active':''}"></div></div>`;
+
+    if(step===1){
+      html += `<p style="font-size:13px;color:var(--ink-soft);margin-bottom:14px;">STEP 1 — Select your class</p>
+      <div class="pick-grid">${Object.keys(CLASS_META).map(cid=>`
+        <div class="pick-card" onclick="app.qsPickClass('${cid}')" style="border-color:${CLASS_META[cid].color}">
+          <span class="pc-icon">${CLASS_META[cid].icon}</span>${CLASS_META[cid].name}
+        </div>`).join('')}</div>`;
+    } else if(step===2){
+      const units = DATA[qs.cid];
+      html += `<p style="font-size:13px;color:var(--ink-soft);margin-bottom:14px;">STEP 2 — Select a unit (${CLASS_META[qs.cid].name})</p>
+      <div class="pick-grid">
+        <div class="pick-card" onclick="app.qsPickUnit('all')">🗂️ All Units<br><span style="font-weight:400;font-size:11px;">Mixed questions</span></div>
+        ${units.map(u=>`<div class="pick-card" onclick="app.qsPickUnit('${u.id}')" style="font-size:12.5px;">${u.title}</div>`).join('')}
+      </div>
+      <a class="back-btn" style="margin-top:16px;display:inline-flex;" onclick="app.qsBack(1)">← Change class</a>`;
+    } else if(step===3){
+      const unitLabel = qs.unitId==='all' ? 'All Units' : findUnit(qs.cid,qs.unitId).title;
+      html += `<p style="font-size:13px;color:var(--ink-soft);margin-bottom:14px;">STEP 3 — Quiz settings for <b>${CLASS_META[qs.cid].name} · ${unitLabel}</b></p>
+      <div class="settings-row"><label>Questions</label><div class="chip-row">
+        ${[5,10,20].map(n=>`<div class="chip-opt ${qs.count===n?'selected':''}" onclick="app.qsSet('count',${n})">${n}</div>`).join('')}
+      </div></div>
+      <div class="settings-row"><label>Difficulty</label><div class="chip-row">
+        ${['Easy','Medium','Hard'].map(d=>`<div class="chip-opt ${qs.diff===d?'selected':''}" onclick="app.qsSet('diff','${d}')">${d}</div>`).join('')}
+      </div></div>
+      <div class="settings-row"><label>Timer</label><div class="chip-row">
+        <div class="chip-opt ${qs.timer?'selected':''}" onclick="app.qsSet('timer',true)">ON</div>
+        <div class="chip-opt ${!qs.timer?'selected':''}" onclick="app.qsSet('timer',false)">OFF</div>
+      </div></div>
+      <button class="start-quiz-btn" onclick="app.startQuiz()">🚀 START QUIZ</button>
+      <a class="back-btn" style="margin-top:14px;display:inline-flex;" onclick="app.qsBack(2)">← Change unit</a>`;
+    }
+    html += `</div>`;
+    main.innerHTML = html;
+  },
+  qsPickClass(cid){ this._qsel = {cid, unitId:null, count:10, diff:'Medium', timer:true}; this.go('quiz-select/'+cid); },
+  qsPickUnit(unitId){ this._qsel.unitId = unitId; this.go('quiz-select/'+this._qsel.cid+'/'+unitId); },
+  qsSet(key,val){ this._qsel[key]=val; this.viewQuizSelect(document.getElementById('mainContent')); },
+  qsBack(step){ if(step===1) this._qsel={cid:null,unitId:null,count:10,diff:'Medium',timer:true}; else this._qsel.unitId=null; this.go('quiz-select'); },
+
+  /* ---------- QUIZ ENGINE ---------- */
+  startQuiz(){
+    const qs = this._qsel;
+    let pool = [];
+    if(qs.unitId==='all'){
+      DATA[qs.cid].forEach(u=>u.questions.forEach(q=>pool.push(Object.assign({},q,{unitTitle:u.title, unitId:u.id}))));
+    } else {
+      const u = findUnit(qs.cid, qs.unitId);
+      u.questions.forEach(q=>pool.push(Object.assign({},q,{unitTitle:u.title, unitId:u.id})));
+    }
+    let filtered = pool.filter(q=>q.diff===qs.diff);
+    if(filtered.length < 4) filtered = pool; // fallback if too few at that difficulty
+    filtered = this.shuffle(filtered.slice());
+    const n = Math.min(qs.count, filtered.length);
+    const selected = filtered.slice(0,n).map(q=>{
+      const optOrder = this.shuffle(q.options.map((o,i)=>({text:o, orig:i})));
+      return Object.assign({}, q, {optOrder, correctNewIdx: optOrder.findIndex(o=>o.orig===q.correct)});
+    });
+    this.quizState = {
+      cid:qs.cid, unitId:qs.unitId, timerOn:qs.timer, diff:qs.diff,
+      questions: selected, idx:0, score:0, answered:false, selectedIdx:null,
+      timeLeft:20, timerInt:null, log:[]
+    };
+    this.go('quiz-play');
+  },
+  shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; },
+
+  viewQuizPlay(main){
+    const qz = this.quizState;
+    if(!qz){ this.go('quiz-select'); return; }
+    if(qz.idx >= qz.questions.length){ this.go('quiz-result'); return; }
+    const q = qz.questions[qz.idx];
+    qz.answered = false; qz.selectedIdx = null; qz.timeLeft = 20;
+    clearInterval(qz.timerInt);
+
+    main.innerHTML = `
+    <div class="view">
+      <div class="quiz-hud">
+        <div>🏆<div class="hud-val" id="hudScore">${qz.score}</div></div>
+        <div>❓<div class="hud-val">${qz.idx+1}/${qz.questions.length}</div></div>
+        <div>⏱<div class="hud-val" id="hudTime">${qz.timerOn?qz.timeLeft+'s':'--'}</div></div>
+      </div>
+      <div class="progress-outer"><div class="progress-inner" style="width:${(qz.idx)/qz.questions.length*100}%"></div></div>
+      <div class="qtext-wrap">
+        <div class="qmeta">Question ${qz.idx+1} of ${qz.questions.length} · ${q.diff} · ${q.unitTitle}</div>
+        <h3>${q.q}</h3>
+      </div>
+      <div class="opt-list" id="optList">
+        ${q.optOrder.map((o,i)=>`<button class="opt-btn" id="opt-${i}" onclick="app.answerQuiz(${i})"><span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${o.text}</span></button>`).join('')}
+      </div>
+      <div id="feedbackArea"></div>
+    </div>`;
+
+    if(qz.timerOn){
+      qz.timerInt = setInterval(()=>{
+        qz.timeLeft--;
+        const el = document.getElementById('hudTime');
+        if(el) el.textContent = qz.timeLeft+'s';
+        if(qz.timeLeft<=0){ clearInterval(qz.timerInt); if(!qz.answered) this.answerQuiz(-1); }
+      },1000);
+    }
+  },
+  answerQuiz(selectedIdx){
+    const qz = this.quizState;
+    if(qz.answered) return;
+    qz.answered = true;
+    clearInterval(qz.timerInt);
+    const q = qz.questions[qz.idx];
+    const correctIdx = q.correctNewIdx;
+    document.querySelectorAll('.opt-btn').forEach((btn,i)=>{
+      btn.classList.add('disabled');
+      if(i===correctIdx) btn.classList.add('correct');
+      if(i===selectedIdx && selectedIdx!==correctIdx) btn.classList.add('wrong');
+    });
+    let correct = selectedIdx===correctIdx;
+    if(correct){ qz.score++; document.getElementById('hudScore').textContent = qz.score; }
+    qz.log.push({q:q.q, correct});
+    const fb = document.getElementById('feedbackArea');
+    fb.innerHTML = `<div class="feedback-banner ${correct?'ok':'no'}">
+        ${correct? '🎉 Correct! +1 Point' : (selectedIdx===-1? '⏱ Time is up!' : '✕ Incorrect!')}
+        <div class="feedback-explain">${q.explain}</div>
+      </div>
+      <button class="next-btn" onclick="app.nextQuestion()">NEXT QUESTION →</button>`;
+  },
+  nextQuestion(){
+    this.quizState.idx++;
+    this.go('quiz-play');
+  },
+
+  /* ---------- RESULT ---------- */
+  async viewQuizResult(main){
+    const qz = this.quizState;
+    if(!qz){ this.go('quiz-select'); return; }
+    const total = qz.questions.length;
+    const correct = qz.score;
+    const wrong = total - correct;
+    const pct = Math.round((correct/total)*100);
+    let msg = '📚 Keep Practicing!';
+    if(pct>=90) msg='🏆 Excellent!'; else if(pct>=75) msg='⭐ Very Good!'; else if(pct>=50) msg='👍 Good!';
+
+    await Progress.addAttempt({cid:qz.cid, unitId:qz.unitId, score:correct, total, pct, ts:Date.now()});
+
+    const unitLabel = qz.unitId==='all' ? 'All Units' : findUnit(qz.cid,qz.unitId).title;
+    const units = DATA[qz.cid];
+    const curIdx = qz.unitId==='all' ? -1 : units.findIndex(u=>u.id===qz.unitId);
+    const nextUnit = (curIdx>=0 && curIdx<units.length-1) ? units[curIdx+1] : null;
+
+    main.innerHTML = `
+    <div class="view">
+      <div class="result-hero">
+        <div class="r-emoji">🎉</div>
+        <h2>QUIZ COMPLETED!</h2>
+        <p>${CLASS_META[qz.cid].name} · ${unitLabel}</p>
+        <p style="font-size:18px;font-weight:700;margin-top:10px;">${msg}</p>
+      </div>
+      <div class="result-stats">
+        <div class="rstat"><div class="rv">${total}</div><div class="rl">Total Questions</div></div>
+        <div class="rstat"><div class="rv">${correct}</div><div class="rl">Correct Answers</div></div>
+        <div class="rstat"><div class="rv">${wrong}</div><div class="rl">Wrong Answers</div></div>
+        <div class="rstat"><div class="rv">${pct}%</div><div class="rl">Score ${correct}/${total}</div></div>
+      </div>
+      <div class="result-btn-grid">
+        <button class="result-btn primary" onclick="app.retryQuiz()">🔄 TRY AGAIN</button>
+        <button class="result-btn" onclick="app.studyThisUnit()">📚 STUDY UNIT</button>
+        ${nextUnit ? `<button class="result-btn" onclick="app.go('unit/${qz.cid}/${nextUnit.id}')">➡️ NEXT UNIT</button>` : `<button class="result-btn" onclick="app.go('class/${qz.cid}')">📚 ALL UNITS</button>`}
+        <button class="result-btn" onclick="app.go('home')">🏠 HOME</button>
+      </div>
+    </div>`;
+  },
+  retryQuiz(){ this.startQuiz(); },
+  studyThisUnit(){
+    const qz = this.quizState;
+    if(qz.unitId==='all'){ this.go('class/'+qz.cid); } else { this.go('unit/'+qz.cid+'/'+qz.unitId); }
+  },
+
+  /* ---------- PROGRESS DASHBOARD ---------- */
+  viewProgress(main){
+    const os = Progress.overallStats();
+    main.innerHTML = `
+    <div class="view">
+      <div class="section-heading"><h2>📊 My Progress</h2><div class="dash"></div></div>
+      <div class="progress-summary">
+        <div class="psum-card"><div class="pv">${os.done}/${os.total}</div><div class="pl">Units Completed</div></div>
+        <div class="psum-card"><div class="pv">${os.attempts}</div><div class="pl">Quiz Attempts</div></div>
+        <div class="psum-card"><div class="pv">${os.avg}%</div><div class="pl">Average Score</div></div>
+      </div>
+      ${Object.keys(CLASS_META).map(cid=>this.classProgressBlock(cid)).join('')}
+    </div>`;
+  },
+  classProgressBlock(cid){
+    const m = CLASS_META[cid];
+    const st = Progress.classStats(cid);
+    const units = DATA[cid];
+    return `<div class="class-progress-block">
+      <div class="cpb-head"><h3>${m.icon} ${m.name} Progress</h3><span class="cpb-pct">${st.pct}%</span></div>
+      <div class="mini-bar"><i style="width:${st.pct}%"></i></div>
+      <p style="font-size:11.5px;color:var(--ink-soft);margin-bottom:10px;">Attempts: ${st.attempts} · Best: ${st.best}% · Average: ${st.avg}%</p>
+      <div class="unit-chip-row">
+        ${units.map(u=>{
+          const done = Progress.isCompleted(cid,u.id);
+          return `<span class="unit-chip ${done?'done':''}" onclick="app.go('unit/${cid}/${u.id}')">${done?'✓':'🔒'} ${u.title}</span>`;
+        }).join('')}
+      </div>
+    </div>`;
+  },
+
+  /* ---------- ABOUT ---------- */
+  viewAbout(main){
+    main.innerHTML = `<div class="view">
+      <div class="section-heading"><h2>ℹ️ About</h2><div class="dash"></div></div>
+      <div class="about-card">
+        <p><b>INTERACTIVE SCIENCE TECHNOLOGY</b> is a Science learning and quiz platform built for Nepalese students of Class 8, Class 9 and Class 10.</p><br>
+        <p>Every unit follows the official curriculum unit names, with an introduction, learning objectives, summary, definitions, interactive concepts, real-life examples, an animated scene player, quick revision, and a full quiz game.</p><br>
+        <p>Your unit progress and quiz scores are saved automatically on this device so you can track improvement over time.</p>
+      </div>
+
+      <div class="install-card" id="installCard">
+        <h3>📲 Install App</h3>
+        <p>Install this website as an app on your phone or computer for quick access from your home screen, a full-screen experience, and faster loading — no app store needed.</p>
+        <div id="installCardBody"></div>
+      </div>
+    </div>`;
+    this.renderInstallCard();
+  },
+
+  /* ---------- SEARCH ---------- */
+  runSearch(){
+    const term = document.getElementById('searchInput').value.trim().toLowerCase();
+    const box = document.getElementById('searchResults');
+    if(!term){ box.innerHTML=''; return; }
+    let results = [];
+    allUnitsFlat().forEach(({cid,unit})=>{
+      let hay = (unit.title+' '+unit.intro+' '+unit.definitions.map(d=>d.term+' '+d.def).join(' ')+' '+unit.concepts.map(c=>c.name+' '+c.def).join(' ')).toLowerCase();
+      if(hay.includes(term)){
+        results.push({cid, unit});
+      }
+    });
+    if(results.length===0){ box.innerHTML = `<div class="empty-note">No topics found for "${term}". Try Photosynthesis, Force, Metals, Electricity...</div>`; return; }
+    box.innerHTML = results.slice(0,12).map(r=>`
+      <div class="search-result-item" onclick="app.go('unit/${r.cid}/${r.unit.id}')">
+        <div><b>${r.unit.title}</b><br><span>${CLASS_META[r.cid].name}</span></div>
+        <span style="font-size:18px;">→</span>
+      </div>`).join('');
+  }
+};
+
+app.init();
+
+</script>
+</body>
+</html>
